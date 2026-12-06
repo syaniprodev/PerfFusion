@@ -54,12 +54,13 @@ Terakhir diperbarui: 2026-12-06
 - Ledger `bin/dexfusion.sh` (2026-12-06): mode `on` mencatat nilai asli setiap resource (prop, settings, device_config) sekali ke `$MODDIR/state/dexfusion.ledger` sebelum tulis pertama - re-apply tidak menimpa nilai asli. Mode `off` hanya memulihkan dari ledger dan hanya jika nilai saat ini masih sama dengan nilai yang pernah diterapkan; nilai yang diubah pihak lain dilaporkan sebagai konflik dan dibiarkan, original yang `<unset>` dihapus (`resetprop --delete`, `-p` untuk `persist.*`). Tanpa ledger, `off` tidak menulis apa pun (tidak ada lagi default tebakan 0/false). Daftar resource kini satu tabel `MANAGED`; banner dan bagian "Cek Tweak" tetap. Tes baru `tests/test_dexfusion_ledger.sh`: 25 check lulus (bash dan dash) mencakup off tanpa ledger, pencatatan sekali, restore, delete unset, konflik, dan drop entry yang sudah kembali ke original; suite utama 119 check lulus, supervisor tetap 13 assert.
 - `uninstall.sh` memulihkan prop DexFusion dari ledger (2026-12-06): sebelum menghapus apa pun, jika `bin/dexfusion.sh` dan `state/dexfusion.ledger` ada, dijalankan `MODDIR=<modul> sh bin/dexfusion.sh off` - hanya nilai asli tervalidasi yang ditulis, konflik dibiarkan. Ledger berada di direktori modul sehingga ini satu-satunya kesempatan restore sebelum modul dihapus. Tes `test_uninstall.sh` ditambah 3 check: restore dari ledger, output "Dipulihkan: 1", dan prop tidak disentuh bila tidak ada ledger; total suite 122 check lulus, supervisor 13 assert.
 - Input build workflow diverifikasi statis (2026-12-06): semua path yang dirujuk `.github/workflows/build.yml` ada (`src/astralopt/Astral`, `src/azenith/{archdaemon,binprofiles,thermalcore,sysdaemon}`, `manager/gradlew`, `azenithApplist.json`, META-INF) dan nama binary di Cargo.toml cocok dengan yang disalin (`AstralOpt`, `azenith-service`, `azenith-profilesettings`, `rianixia-thermalcore`, `azenith-appmonitoring`). Build tetap belum dijalankan (butuh CI).
+- Push pertama ke `origin/main` (2026-12-06): repo `syaniprodev/PerfFusion` dibuat berisi commit `880cae4` (Stage E) setelah user memberi token baru; token lama di Windows Credential Manager dan PAT fine-grained gh tidak punya izin tulis (403), SSH port 22 diblokir jaringan.
+- Build GitHub Actions sukses pertama (2026-12-06): run [47671335217](https://github.com/syaniprodev/PerfFusion/actions/runs/47671335217) hijau dalam 6m1s - kelima binary Rust (arm64-v8a), `AZenith.apk`, dan `PerfFusion.zip` berhasil di-build dan di-upload sebagai artifact `PerfFusion` (62.035.957 B). Dua kegagalan sebelumnya diperbaiki: (1) `android-actions/setup-android@v3` gagal karena paket SDK `tools` sudah dihapus -> `packages: platform-tools`; (2) `cargo ndk` gagal karena `cargo metadata` dijalankan di root repo -> build dijalankan dari direktori crate, dan `-p 29` diganti `--platform 29` karena `-p` di cargo-ndk 4.x berarti `--package`. Commit CI: `a88684c`, `688a2e4`, `811854c`.
+- Update APK tanpa uninstall (2026-12-06): CI membangun `assembleRelease` dan menandatangani APK dengan keystore tetap dari secret `AZENITH_KEYSTORE_B64`/`KS_PWD`/`KS_ALIAS` (fallback ke debug key bila secret kosong); `customize.sh` memakai `pm uninstall -k` saat signature berubah agar data aplikasi dipertahankan; `docs/BUILD.md` menjelaskan pembuatan secret dan migrasi sekali. Belum diverifikasi build (butuh CI).
 
 ## Belum
 
-- Build binary Android: `AstralOpt`, `sys.azenith-*` (Rust + NDK tidak tersedia di mesin ini).
-- Build `AZenith.apk` (Java/Gradle tidak tersedia).
-- Packaging ZIP modul.
+- Unduh artifact `PerfFusion` dari CI ke lokal (berjalan di background; koneksi lambat ~50 KB/s).
 - Cek sintaks shell: sudah jalan via `dash` (Git for Windows); `shellcheck` dan `mksh` (shell Android) belum tersedia.
 - Tes runtime di perangkat (belum pernah di-flash).
 - Pengukuran performa (tidak ada klaim performa).
@@ -76,6 +77,8 @@ Terakhir diperbarui: 2026-12-06
 8. JSON divalidasi; struktur akhir diperiksa.
 9. User melaporkan file modul Stellar sudah ada -> inspeksi ulang -> subfolder hang -> user mengganti nama folder menjadi `Stellar v22.0` -> scan ulang berhasil -> seluruh isi Stellar disalin ke `src/stellar` -> record dan konflik diperbarui.
 10. Diagnosa (2026-12-06): hang hanya terjadi pada folder Stellar yang lama; setelah rename menjadi `Stellar v22.0`, shell dan robocopy kembali normal.
+11. Push ke GitHub (2026-12-06): commit Stage E lalu tiga perbaikan workflow; setiap push memicu build otomatis.
+12. Build CI ditonton sampai selesai (`gh run watch`); artifact diunduh ke `build/` (gitignored).
 
 ## Catatan
 

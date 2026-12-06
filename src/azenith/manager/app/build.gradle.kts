@@ -55,7 +55,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             vcsInfo.include = false
-            signingConfig = signingConfigs.getByName("release")
+            val rel = signingConfigs.getByName("release")
+            signingConfig = if (rel.storeFile != null) rel else signingConfigs.getByName("debug")
             
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), 

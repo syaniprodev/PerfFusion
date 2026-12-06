@@ -23,6 +23,35 @@ this repository has been flashed or tested on a device.
 
 Crates are not vendored; the build needs network access to crates.io.
 
+## Signing (stable key = in-place updates)
+
+The manager APK can only be updated without uninstalling when every build uses
+the same signing key. CI reads it from GitHub Actions secrets:
+
+| Secret | Content |
+|---|---|
+| `AZENITH_KEYSTORE_B64` | base64 of the keystore |
+| `KS_PWD` | keystore and key password |
+| `KS_ALIAS` | key alias |
+
+Create it once and back up both the keystore and the password (losing them means
+users must uninstall the manager):
+
+```sh
+keytool -genkeypair -v -keystore azenith.jks -alias azenith \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 azenith.jks > azenith.jks.b64
+gh secret set AZENITH_KEYSTORE_B64 < azenith.jks.b64
+gh secret set KS_PWD --body 'your-password'
+gh secret set KS_ALIAS --body 'azenith'
+```
+
+Without the secret, CI falls back to the debug key: builds still work, but each
+runner generates a different key, so a module update cannot install over the
+old app. `customize.sh` then reinstalls it with `pm uninstall -k`, which keeps
+app data. Installs signed with an older debug key need that one-time reinstall;
+after switching to the stable key, updates install in place.
+
 ## Packaging
 
 Module zip layout:
@@ -56,4 +85,4 @@ libs/arm64-v8a/sys.azenith-appmonitoring
 - Shell syntax (no `sh`/`shellcheck` in this workspace).
 - Device boot, daemon interaction, sysfs writes.
 - Governor/thermal arbitration at runtime.
-- The AZenith APK build.
+- The AZenith APK build, including the minified release variant (R8 rules).

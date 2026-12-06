@@ -66,13 +66,27 @@ jobs:
           cp "$T/azenith-appmonitoring" build/libs/arm64-v8a/sys.azenith-appmonitoring
           file build/libs/arm64-v8a/*
 
+      - name: Restore signing keystore
+        env:
+          KS_B64: ${{ secrets.AZENITH_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > src/azenith/manager/app/azenith.jks
+          else
+            echo "::warning::AZENITH_KEYSTORE_B64 is not set; the APK will be debug-signed and updates will not keep app data."
+          fi
+
       - name: Build AZenith.apk
         working-directory: src/azenith/manager
+        env:
+          KS_PWD: ${{ secrets.KS_PWD }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/build/AZenith.apk"
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/build/AZenith.apk"
 
       - name: Package module zip
         run: |

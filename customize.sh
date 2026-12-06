@@ -40,8 +40,9 @@ install_manager() {
             install_output=$(cmd package install -r -d --user 0 "$apk_path" 2>&1)
         fi
         if echo "$install_output" | grep -iqE "UPDATE_INCOMPATIBLE|INCONSISTENT_CERTIFICATES|signatures do not match"; then
-            pm uninstall --user 0 "$APP_PKG" >/dev/null 2>&1 \
-                || cmd package uninstall --user 0 "$APP_PKG" >/dev/null 2>&1
+            echo "[!] APK signature changed; keeping app data during reinstall..."
+            pm uninstall -k --user 0 "$APP_PKG" >/dev/null 2>&1 \
+                || cmd package uninstall -k --user 0 "$APP_PKG" >/dev/null 2>&1
             install_output=$(pm install -r -d --user 0 "$apk_path" 2>&1)
             if ! echo "$install_output" | grep -iq "Success"; then
                 install_output=$(cmd package install -r -d --user 0 "$apk_path" 2>&1)
