@@ -1,0 +1,13 @@
+# Local build outputs
+/build/
+target/
+.gradle/
+local.properties
+
+# Signing material
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml

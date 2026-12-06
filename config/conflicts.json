@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "module": "PerfFusion",
+  "rules": [
+    {
+      "id": "C-SCHED-01",
+      "tweaks": ["SCHED.AFFINITY.001", "SCHED.AFFINITY.101"],
+      "resource": "game thread affinity / cpuset",
+      "type": "overlap",
+      "severity": "high",
+      "explanation": "AstralOpt and AsoulOpt both pin game threads.",
+      "resolution": "owner=AstralOpt (C-SCHED-01 approved); AsoulOpt dropped (C-SCHED-02 rejected)",
+      "options": ["AstralOpt", "AsoulOpt", "AZenith", "encore", "none"]
+    },
+    {
+      "id": "C-DAEMON-01",
+      "tweaks": ["SCHED.RT.002"],
+      "resource": "game thread scheduling (real-time)",
+      "type": "overlap",
+      "severity": "high",
+      "explanation": "AstralOpt keeps a resident daemon and raises the prime game thread to SCHED_RR priority 1, competing with the other scheduler daemons for the same threads.",
+      "resolution": "user approved 2026-12-06 - RT thread stays enabled (rt=1)",
+      "options": ["enable RT", "disable RT (rt=0)", "none"]
+    },
+    {
+      "id": "C-CPU-01",
+      "tweaks": ["CPU.GOV.201", "CPU.GOV.301"],
+      "resource": "/sys/devices/system/cpu/*/cpufreq/scaling_governor",
+      "type": "same_target_different_writer",
+      "severity": "high",
+      "explanation": "encore writes the default governor to every CPU; AZenith sets governor per profile.",
+      "resolution": "owner=AZenith",
+      "options": ["encore", "AZenith", "uperf", "none"]
+    },
+    {
+      "id": "C-THERM-01",
+      "tweaks": ["THERMAL.303", "THERMAL.202"],
+      "resource": "thermal policy (/proc/ppm, cooling devices, thermal zones)",
+      "type": "overlap",
+      "severity": "high",
+      "explanation": "AZenith thermalcore adapts thermal policy while encore toggles MediaTek PPM and mitigation flags.",
+      "resolution": "owner=AZenith thermalcore",
+      "options": ["AZenith thermalcore", "encore", "vendor default"]
+    },
+    {
+      "id": "C-WEBUI-01",
+      "tweaks": ["WEBUI.601", "WEBUI.602", "WEBUI.603"],
+      "resource": "user interface",
+      "type": "ui_conflict",
+      "severity": "medium",
+      "explanation": "Three competing UIs: DexFusion webroot, encore webroot, AZenith manager APK.",
+      "resolution": "reference=AZenith APK",
+      "options": ["encore", "DexFusion", "AZenith APK", "none", "new design"]
+    },
+    {
+      "id": "C-BOOT-01",
+      "tweaks": ["BOOTGUARD.701", "BOOTGUARD.702"],
+      "resource": "boot failure counter",
+      "type": "persistence",
+      "severity": "high",
+      "explanation": "AZenith and Uperf each disabled themselves on the second boot; PerfFusion uses one 3-strike guard.",
+      "resolution": "single shared guard with safe mode after 3 boots",
+      "options": ["shared 3-strike guard", "keep source guards"]
+    },
+    {
+      "id": "C-INST-01",
+      "tweaks": ["MODULE.INSTALL.703"],
+      "resource": "module installation",
+      "type": "unsupported",
+      "severity": "high",
+      "explanation": "Uperf installs the AsoulOpt module from inside its installer; not allowed in a merged module.",
+      "resolution": "not carried over",
+      "options": ["drop", "install AsoulOpt separately"]
+    },
+    {
+      "id": "C-DEX-01",
+      "tweaks": ["DEXOPT.401"],
+      "resource": "ART/JIT runtime properties",
+      "type": "risk_review",
+      "severity": "medium",
+      "explanation": "DexFusion's boot default disables JIT; PerfFusion applies the boost branch instead and keeps an off switch.",
+      "resolution": "boost branch on by default, off switch at /data/adb/.config/AZenith/dexfusion_off",
+      "options": ["include boost", "include module default", "exclude"]
+    },
+    {
+      "id": "C-STELLAR-01",
+      "tweaks": ["SCHED.FEAS.801"],
+      "resource": "game thread scheduling (FEAS)",
+      "type": "overlap",
+      "severity": "high",
+      "explanation": "stellar-daemon claims FEAS scheduling, competing with AstralOpt and AZenith for the same game threads.",
+      "resolution": "rejected by user 2026-12-06 - Stellar not activated",
+      "options": ["Stellar", "AstralOpt", "AZenith", "none"]
+    },
+    {
+      "id": "C-STELLAR-02",
+      "tweaks": ["CPU.GOV.802", "THERMAL.803"],
+      "resource": "CPU governor / thermal / DVFS",
+      "type": "same_target_different_writer",
+      "severity": "high",
+      "explanation": "Stellar claims governor, thermal and DVFS control, overlapping the AZenith governor and thermalcore.",
+      "resolution": "rejected by user 2026-12-06 - Stellar not activated",
+      "options": ["Stellar", "AZenith", "none"]
+    },
+    {
+      "id": "C-STELLAR-03",
+      "tweaks": ["WEBUI.804"],
+      "resource": "user interface",
+      "type": "ui_conflict",
+      "severity": "medium",
+      "explanation": "Stellar's webroot needs the external WebUI X app and competes with the AZenith manager APK.",
+      "resolution": "rejected by user 2026-12-06 - Stellar not activated",
+      "options": ["Stellar webroot", "AZenith APK", "none"]
+    },
+    {
+      "id": "C-STELLAR-04",
+      "tweaks": ["SETTINGS.805"],
+      "resource": "global/secure settings on uninstall",
+      "type": "risk_review",
+      "severity": "high",
+      "explanation": "Stellar's uninstall.sh resets global and secure settings for every package on the device.",
+      "resolution": "rejected by user 2026-12-06 - Stellar not activated",
+      "options": ["Stellar", "rewrite uninstall", "none"]
+    },
+    {
+      "id": "C-STELLAR-05",
+      "tweaks": ["SCHED.FEAS.801", "CPU.GOV.802", "THERMAL.803", "WEBUI.804", "SETTINGS.805"],
+      "resource": "whole module",
+      "type": "safety",
+      "severity": "high",
+      "explanation": "Stellar's own README warns against running it together with other performance modules; a merge is exactly that scenario.",
+      "resolution": "rejected by user 2026-12-06 - Stellar not activated",
+      "options": ["Stellar", "none"]
+    }
+  ]
+}

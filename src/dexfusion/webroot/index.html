@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Game Package Controller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+  margin:0;padding:16px;
+  background:#0b0f14;color:#eafcff;
+  font-family:system-ui
+}
+.container{max-width:520px;margin:auto}
+.title{
+  text-align:center;font-weight:900;
+  letter-spacing:.8px;color:#00fff0;
+  margin-bottom:16px
+}
+.game-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  padding:14px;margin-bottom:14px
+}
+
+/* ===== PACKAGE ROW ===== */
+.pkg-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px
+}
+.pkg{font-size:13px;word-break:break-all}
+
+/* ===== BADGE ===== */
+.status-badge{
+  font-size:10px;
+  font-weight:900;
+  padding:4px 10px;
+  border-radius:12px;
+}
+.status-SPEED{background:#ffb300;color:#000}
+.status-EVERYTHING{background:#00ff90;color:#002}
+.status-SPACE{background:#4da6ff;color:#001}
+.status-SPEED-PROFILE{background:#ffd54f;color:#000}
+.status-EVERYTHING-PROFILE{background:#2affc9;color:#002}
+.status-SPACE-PROFILE{background:#82b1ff;color:#001}
+.status-VERIFY{background:#666}
+.status-FAILED{background:#ff4d4d}
+
+/* ===== SELECT ===== */
+.select{
+  height:46px;border-radius:16px;
+  background:rgba(0,0,0,.6);
+  border:1px solid rgba(255,255,255,.12);
+  display:flex;justify-content:space-between;
+  align-items:center;padding:0 16px;
+  font-weight:900;cursor:pointer
+}
+
+/* ===== MENU ===== */
+.menu{
+  margin-top:10px;border-radius:16px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.12)
+}
+.menu-item{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:14px 16px;
+  background:rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  font-weight:800;
+}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:rgba(255,255,255,.1)}
+
+/* ===== RADIO DOT ===== */
+.radio{
+  width:12px;height:12px;
+  border-radius:50%;
+  background:#444;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.15);
+}
+.active-SPEED{background:#ffb300}
+.active-EVERYTHING{background:#00ff90}
+.active-SPACE{background:#4da6ff}
+.active-SPEED-PROFILE{background:#ffd54f}
+.active-EVERYTHING-PROFILE{background:#2affc9}
+.active-SPACE-PROFILE{background:#82b1ff}
+.active-VERIFY{background:#777}
+
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="title">DETEKSI APLIKASI TERINSTALL</div>
+  <div id="list">Scanning…</div>
+</div>
+
+<!-- ===== LANGUAGE SWITCH ===== -->
+<div style="text-align:center;margin-bottom:10px;">
+  <button id="langBtn" onclick="toggleLang()" style="
+    background:#0f1b24;
+    color:#eafcff;
+    border:1px solid #1e2c38;
+    border-radius:20px;
+    padding:6px 14px;
+    font-size:12px;
+    cursor:pointer;
+  ">
+    🇮🇩 Indonesia
+  </button>
+</div>
+
+<div id="info-id">
+COMPILE MODE<br>
+BACA❗❗❗<br><br>
+
+<b>&#67;&#114;&#101;&#100;&#105;&#116;&#32;&#66;&#121;&#32;
+    &#64;&#109;&#111;&#100;&#117;&#108;&#101;&#103;&#97;&#109;&#105;&#110;&#103;&#54;&#57;&#54;&#57;&#102;&#112;&#115;</b><br><br>
+
+<b>VERIFY</b><br>
+<b>Fungsi:</b><br>
+• Cek integritas file & package<br>
+• Reset status compile ke bawaan sistem<br>
+• Validasi ART & cache aplikasi<br>
+<b>Kelebihan:</b><br>
+✔ Aman & stabil<br>
+✔ Cocok setelah update / bootloop fix<br>
+<b>Kekurangan:</b><br>
+✖ Tidak menambah performa<br>
+✖ Game perlu compile ulang otomatis<br><br>
+
+<b>SPACE</b><br>
+<b>Fungsi:</b><br>
+• Optimasi RAM & storage<br>
+• Compile aplikasi background (speed-profile)<br>
+• Bersihkan cache tidak penting<br>
+<b>Kelebihan:</b><br>
+✔ Sistem ringan & dingin<br>
+✔ Cocok daily use / multitasking<br>
+<b>Kekurangan:</b><br>
+✖ FPS game tidak maksimal<br>
+✖ Compile tidak agresif<br><br>
+
+<b>SPEED</b><br>
+<b>Fungsi:</b><br>
+• Prioritas respons & FPS<br>
+• Compile aplikasi aktif ke <i>speed</i><br>
+• Kurangi latency UI & input<br>
+<b>Kelebihan:</b><br>
+✔ Launch app lebih cepat<br>
+✔ FPS lebih stabil<br>
+<b>Kekurangan:</b><br>
+✖ RAM lebih boros<br>
+✖ Baterai lebih cepat turun<br><br>
+
+<b>EVERYTHING</b><br>
+<b>Fungsi:</b><br>
+• Semua tweak aktif<br>
+• Compile semua aplikasi ke <b>speed / everything</b><br>
+• Optimasi CPU, GPU, RAM, I/O<br>
+<b>Kelebihan:</b><br>
+✔ Performa maksimal<br>
+✔ FPS & respons tertinggi<br>
+<b>Kekurangan:</b><br>
+✖ Storage cepat penuh<br>
+✖ Panas & battery drain meningkat<br><br>
+
+<b>SPACE-PROFILE</b><br>
+<b>Fungsi:</b><br>
+• Optimasi ringan berbasis profil<br>
+• Compile aplikasi penting saja<br>
+• Aman untuk sistem jangka panjang<br>
+<b>Kelebihan:</b><br>
+✔ Stabil & awet baterai<br>
+✔ Minim risiko error<br>
+<b>Kekurangan:</b><br>
+✖ Performa standar<br>
+✖ Tidak agresif untuk game berat<br><br>
+
+<b>SPEED-PROFILE</b><br>
+<b>Fungsi:</b><br>
+• Speed sesuai profil device<br>
+• Compile game & app utama ke speed<br>
+• Seimbang performa & stabilitas<br>
+<b>Kelebihan:</b><br>
+✔ Smooth & stabil<br>
+✔ Aman daily gaming<br>
+<b>Kekurangan:</b><br>
+✖ Tidak sebrutal EVERYTHING<br>
+✖ FPS maksimal tergantung device<br><br>
+
+<b>EVERYTHING-PROFILE</b><br>
+<b>Fungsi:</b><br>
+• Semua tweak + kontrol profil<br>
+• Compile selektif (game speed, sistem balanced)<br>
+• Performa tinggi namun lebih aman<br>
+<b>Kelebihan:</b><br>
+✔ Hampir setara EVERYTHING<br>
+✔ Risiko lebih rendah<br>
+<b>Kekurangan:</b><br>
+✖ Masih boros storage<br>
+✖ Butuh device yang kuat
+</div>
+
+<div id="info-en" style="display:none;">
+COMPILE MODE<br>
+READ❗❗❗<br><br>
+
+<b>&#67;&#114;&#101;&#100;&#105;&#116;&#32;&#66;&#121;&#32;
+    &#64;&#109;&#111;&#100;&#117;&#108;&#101;&#103;&#97;&#109;&#105;&#110;&#103;&#54;&#57;&#54;&#57;&#102;&#112;&#115;</b><br><br>
+
+<b>VERIFY</b><br>
+<b>Function:</b><br>
+• Check file & package integrity<br>
+• Reset compile status to system default<br>
+• Validate ART & app cache<br>
+<b>Pros:</b><br>
+✔ Safe & stable<br>
+✔ Recommended after update / bootloop fix<br>
+<b>Cons:</b><br>
+✖ No performance improvement<br>
+✖ Games require recompilation<br><br>
+
+<b>SPACE</b><br>
+<b>Function:</b><br>
+• RAM & storage optimization<br>
+• Compile background apps (speed-profile)<br>
+• Clean unnecessary cache<br>
+<b>Pros:</b><br>
+✔ Lightweight & cool system<br>
+✔ Great for daily use / multitasking<br>
+<b>Cons:</b><br>
+✖ Not maximum gaming FPS<br>
+✖ Less aggressive compile<br><br>
+
+<b>SPEED</b><br>
+<b>Function:</b><br>
+• Priority on responsiveness & FPS<br>
+• Compile active apps to <i>speed</i><br>
+• Reduce UI & input latency<br>
+<b>Pros:</b><br>
+✔ Faster app launch<br>
+✔ More stable FPS<br>
+<b>Cons:</b><br>
+✖ Higher RAM usage<br>
+✖ Slightly higher battery drain<br><br>
+
+<b>EVERYTHING</b><br>
+<b>Function:</b><br>
+• All tweaks enabled<br>
+• Compile all apps to <b>speed / everything</b><br>
+• CPU, GPU, RAM, I/O optimization<br>
+<b>Pros:</b><br>
+✔ Maximum performance<br>
+✔ Highest FPS & responsiveness<br>
+<b>Cons:</b><br>
+✖ Fast storage usage<br>
+✖ Increased heat & battery drain<br><br>
+
+<b>SPACE-PROFILE</b><br>
+<b>Function:</b><br>
+• Lightweight profile-based optimization<br>
+• Compile only important apps<br>
+• Long-term system safe mode<br>
+<b>Pros:</b><br>
+✔ Stable & battery-friendly<br>
+✔ Minimal error risk<br>
+<b>Cons:</b><br>
+✖ Average performance<br>
+✖ Not suitable for heavy gaming<br><br>
+
+<b>SPEED-PROFILE</b><br>
+<b>Function:</b><br>
+• Speed based on device profile<br>
+• Compile main apps & games to speed<br>
+• Balanced performance & stability<br>
+<b>Pros:</b><br>
+✔ Smooth & stable<br>
+✔ Safe for daily gaming<br>
+<b>Cons:</b><br>
+✖ Not as aggressive as EVERYTHING<br>
+✖ Max FPS depends on device<br><br>
+
+<b>EVERYTHING-PROFILE</b><br>
+<b>Function:</b><br>
+• All tweaks with profile control<br>
+• Selective compile (games speed, system balanced)<br>
+• High performance with reduced risk<br>
+<b>Pros:</b><br>
+✔ Almost equal to EVERYTHING<br>
+✔ Lower risk<br>
+<b>Cons:</b><br>
+✖ Still storage heavy<br>
+✖ Requires powerful device
+</div>
+
+<script>
+/* ================= CORE EXEC ================= */
+let seq=0;
+const exec=c=>new Promise(r=>{
+  const cb="cb"+Date.now()+seq++;
+  window[cb]=(_,o)=>{delete window[cb];r(o||"")};
+  ksu.exec(c,"{}",cb);
+});
+
+/* ================= ANDROID VERSION ================= */
+async function getAndroidMajor(){
+  const v = await exec("getprop ro.build.version.release");
+  return parseInt(v.trim().split(".")[0]) || 0;
+}
+
+/* ================= COMPILE STATUS ================= */
+async function getStatus(pkg){
+  const o = await exec(
+    `dumpsys package ${pkg} | sed -n 's/.*\\[status=\\([^]]*\\)\\].*/\\1/p' | head -n 1`
+  );
+  return o.trim().toUpperCase() || "VERIFY";
+}
+
+/* ================= USER APPS ONLY ================= */
+async function detectUserApps(){
+  return (await exec(
+    "cmd package list packages -3 --user 0 | cut -f2 -d:"
+  ))
+  .split("\n")
+  .map(p=>p.trim())
+  .filter(Boolean);
+}
+
+/* ================= GAME DETECTION (FULL) ================= */
+async function getGamePackages(){
+  const dump = await exec("dumpsys game 2>/dev/null");
+  if(!dump.trim()) return [];
+
+  const fromName = dump
+    .split("\n")
+    .map(l=>l.match(/\bName:([a-zA-Z0-9._]+)/)?.[1])
+    .filter(Boolean);
+
+  const noIntervention = dump
+    .split("\n")
+    .map(l=>
+      l.match(/No intervention found for package\s+([a-zA-Z0-9._]+)/)?.[1]
+    )
+    .filter(Boolean);
+
+  return [...new Set([...fromName, ...noIntervention])];
+}
+
+/* ================= COMPILE HANDLER ================= */
+async function compileApp(pkg, mode){
+  const android = await getAndroidMajor();
+
+  if(mode === "VERIFY"){
+    await exec(`pm compile --reset ${pkg}`);
+    return;
+  }
+
+  /* ===== ANDROID 14+ ===== */
+  if(android >= 14){
+    await exec(
+`pm compile -m ${mode.toLowerCase()} \
+-r cmdline \
+-p PRIORITY_INTERACTIVE_FAST \
+-f \
+--primary-dex \
+--secondary-dex \
+--force-merge-profile \
+-v \
+--include-dependencies \
+--full ${pkg}`
+    );
+    return;
+  }
+
+  /* ===== ANDROID 13 KEBAWAH ===== */
+  await exec(`pm compile -m ${mode.toLowerCase()} -f ${pkg}`);
+  await exec(`pm compile -r cmdline --secondary-dex -f ${pkg}`);
+  await exec(`pm compile --compile-layouts -f ${pkg}`);
+}
+
+/* ================= MAIN ================= */
+(async()=>{
+  const box = document.getElementById("list");
+
+  const apps  = await detectUserApps();
+  const games = new Set(await getGamePackages());
+
+  /* 🎮 GAME SELALU DI ATAS */
+  const orderedApps = [
+    ...apps.filter(p=>games.has(p)).sort(),
+    ...apps.filter(p=>!games.has(p)).sort()
+  ];
+
+  box.innerHTML="";
+
+  for(const pkg of orderedApps){
+    let status = await getStatus(pkg);
+
+    const card = document.createElement("div");
+    card.className = "game-card";
+    card.innerHTML = `
+      <div class="pkg-row">
+        <div class="pkg">${games.has(pkg)?"🎮 ":""}${pkg}</div>
+        <div class="status-badge status-${status}">${status}</div>
+      </div>
+
+      <div class="select">COMPILE MODE <span>▼</span></div>
+
+      <div class="menu hidden">
+        ${["SPEED","EVERYTHING","SPACE","SPEED-PROFILE","EVERYTHING-PROFILE","SPACE-PROFILE","VERIFY"]
+          .map(m=>`
+            <div class="menu-item" data-mode="${m}">
+              <div class="radio ${status===m?"active-"+m:""}"></div>
+              <span>${m}</span>
+            </div>`).join("")}
+      </div>
+    `;
+
+    const sel   = card.querySelector(".select");
+    const menu  = card.querySelector(".menu");
+    const badge = card.querySelector(".status-badge");
+
+    /* OPEN / CLOSE MENU */
+    sel.onclick = ()=>{
+      document.querySelectorAll(".menu").forEach(m=>{
+        if(m!==menu) m.classList.add("hidden");
+      });
+      menu.classList.toggle("hidden");
+    };
+
+    /* MENU ITEM CLICK */
+    card.querySelectorAll(".menu-item").forEach(item=>{
+      item.onclick = async ()=>{
+        const mode = item.dataset.mode;
+
+        /* ✅ TUTUP DROPDOWN LANGSUNG */
+        menu.classList.add("hidden");
+
+        /* 🔘 RADIO UPDATE LANGSUNG */
+        card.querySelectorAll(".radio").forEach(r=>r.className="radio");
+        item.querySelector(".radio").classList.add("active-"+mode);
+
+        /* 🏷️ BADGE UPDATE LANGSUNG */
+        badge.textContent = mode;
+        badge.className = `status-badge status-${mode}`;
+
+        /* ⚙️ PROSES COMPILE */
+        await compileApp(pkg, mode);
+        status = mode;
+
+        ksu.toast(`${status} → ${pkg}`);
+      };
+    });
+
+    box.appendChild(card);
+  }
+})();
+</script>
+
+<script>
+let lang = "id";
+
+function toggleLang(){
+  if(lang === "id"){
+    document.getElementById("info-id").style.display = "none";
+    document.getElementById("info-en").style.display = "block";
+    document.getElementById("langBtn").innerText = "🇺🇸 English";
+    lang = "en";
+  } else {
+    document.getElementById("info-en").style.display = "none";
+    document.getElementById("info-id").style.display = "block";
+    document.getElementById("langBtn").innerText = "🇮🇩 Indonesia";
+    lang = "id";
+  }
+}
+</script>
+</body>
+</html>

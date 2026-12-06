@@ -1,0 +1,120 @@
+{
+  "module": "PerfFusion",
+  "version": "0.1.0",
+  "owners": {
+    "scheduling": "AstralOpt",
+    "cpu_governor": "AZenith",
+    "thermal": "AZenith thermalcore",
+    "webui": "AZenith manager APK",
+    "dexopt": "DexFusion"
+  },
+  "tweaks": [
+    {
+      "id": "SCHED.AFFINITY.001",
+      "owner": "AstralOpt",
+      "source": "src/astralopt/Astral/src/tune.rs",
+      "mechanism": "cpuset + sched_setaffinity per game thread",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "daemon stop; cpuset dirs are recreated each boot"
+    },
+    {
+      "id": "SCHED.RT.002",
+      "owner": "AstralOpt",
+      "source": "src/astralopt/Astral/src/schedctl.rs",
+      "mechanism": "SCHED_RR priority 1 on prime thread",
+      "status": "APPROVED",
+      "risk": "high",
+      "revert": "restore_all() on SIGTERM"
+    },
+    {
+      "id": "SCHED.UCLAMP.003",
+      "owner": "AstralOpt",
+      "source": "src/astralopt/Astral/src/policy.rs",
+      "mechanism": "uclamp min 512/256 or schedtune 50/20",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "restore_all() on SIGTERM"
+    },
+    {
+      "id": "SCHED.WALT.004",
+      "owner": "AstralOpt",
+      "source": "src/astralopt/Astral/src/walt.rs",
+      "mechanism": "WALT sysctls when kernel has WALT",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "none captured"
+    },
+    {
+      "id": "MTK.FPSGO.005",
+      "owner": "AstralOpt",
+      "source": "src/astralopt/Astral/src/fpsgo.rs",
+      "mechanism": "MediaTek FPSGO hard migrate",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "none captured"
+    },
+    {
+      "id": "CPU.GOV.301",
+      "owner": "AZenith",
+      "source": "src/azenith/binprofiles/src/utils/governor.rs",
+      "mechanism": "scaling_governor per profile",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "profile reset / uninstall"
+    },
+    {
+      "id": "THERMAL.303",
+      "owner": "AZenith",
+      "source": "src/azenith/thermalcore/src",
+      "mechanism": "adaptive thermal monitor with learning",
+      "status": "APPROVED",
+      "risk": "high",
+      "revert": "uninstall.sh deletes props/config"
+    },
+    {
+      "id": "GPU.302",
+      "owner": "AZenith",
+      "source": "src/azenith/binprofiles/src/chipsets",
+      "mechanism": "GPU governor/frequency per profile",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "profile reset / uninstall"
+    },
+    {
+      "id": "DEXOPT.401",
+      "owner": "DexFusion",
+      "source": "src/dexfusion/action.sh",
+      "mechanism": "dexopt/JIT boost branch, applied by bin/dexfusion.sh on",
+      "status": "APPROVED",
+      "risk": "medium",
+      "revert": "bin/dexfusion.sh off"
+    },
+    {
+      "id": "WEBUI.603",
+      "owner": "AZenith",
+      "source": "src/azenith/manager",
+      "mechanism": "manager APK zx.azenith",
+      "status": "APPROVED",
+      "risk": "low",
+      "revert": "uninstall.sh"
+    }
+  ],
+  "rejected": [
+    {
+      "module": "Stellar-Tweaks",
+      "reason": "user rejected C-STELLAR-01..05 on 2026-12-06; daemon, WebUI and tweaks not activated (source kept in src/stellar for provenance)",
+      "status": "REJECTED"
+    },
+    {
+      "module": "encore",
+      "reason": "governor, thermal and WebUI roles assigned to AZenith; no approved non-conflicting tweak remained",
+      "status": "REJECTED"
+    },
+    {
+      "module": "Uperf-Game-Turbo",
+      "reason": "governor role assigned to AZenith; bundled AsoulOpt conflicts with AstralOpt; installs a nested module",
+      "status": "REJECTED"
+    }
+  ]
+}

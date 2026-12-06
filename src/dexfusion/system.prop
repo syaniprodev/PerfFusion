@@ -1,0 +1,2 @@
+#setprop
+debug.usejit=false

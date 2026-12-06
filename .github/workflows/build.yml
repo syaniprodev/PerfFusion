@@ -1,0 +1,96 @@
+name: Build PerfFusion
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Set up NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Build Rust binaries (arm64-v8a)
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/build/target
+        run: |
+          set -euo pipefail
+          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/astralopt/Astral/Cargo.toml
+          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/archdaemon/Cargo.toml --bin azenith-service
+          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/binprofiles/Cargo.toml
+          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/thermalcore/Cargo.toml --bin rianixia-thermalcore
+          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/sysdaemon/Cargo.toml
+
+      - name: Collect binaries
+        run: |
+          set -euo pipefail
+          T=build/target/aarch64-linux-android/release
+          mkdir -p build/libs/arm64-v8a
+          cp "$T/AstralOpt" build/libs/arm64-v8a/AstralOpt
+          cp "$T/azenith-service" build/libs/arm64-v8a/sys.azenith-service
+          cp "$T/azenith-profilesettings" build/libs/arm64-v8a/sys.azenith-profilesettings
+          cp "$T/rianixia-thermalcore" build/libs/arm64-v8a/sys.azenith-rianixiathermalcore
+          cp "$T/azenith-appmonitoring" build/libs/arm64-v8a/sys.azenith-appmonitoring
+          file build/libs/arm64-v8a/*
+
+      - name: Build AZenith.apk
+        working-directory: src/azenith/manager
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/build/AZenith.apk"
+
+      - name: Package module zip
+        run: |
+          set -euo pipefail
+          STAGE=build/module
+          mkdir -p "$STAGE/bin" "$STAGE/config" "$STAGE/META-INF/com/google/android" "$STAGE/libs/arm64-v8a"
+          cp module.prop customize.sh verify.sh service.sh post-fs-data.sh action.sh cleanup.sh uninstall.sh count.sh tune.conf "$STAGE/"
+          cp bin/dexfusion.sh "$STAGE/bin/"
+          cp config/*.json "$STAGE/config/"
+          cp META-INF/com/google/android/update-binary META-INF/com/google/android/updater-script "$STAGE/META-INF/com/google/android/"
+          cp src/azenith/azenithApplist.json "$STAGE/"
+          cp build/AZenith.apk "$STAGE/"
+          cp build/libs/arm64-v8a/* "$STAGE/libs/arm64-v8a/"
+          (cd "$STAGE" && zip -r "$GITHUB_WORKSPACE/build/PerfFusion.zip" .)
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PerfFusion
+          path: |
+            build/PerfFusion.zip
+            build/AZenith.apk
+            build/libs/arm64-v8a/*

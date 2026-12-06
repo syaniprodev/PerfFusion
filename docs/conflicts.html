@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PerfFusion - Laporan Konflik (Tahap C)</title>
+<style>
+  :root { --ok:#16a34a; --no:#dc2626; --q:#d97706; --line:#e5e7eb; --ink:#1f2937; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #f9fafb; color: var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { font-size: 14px; line-height: 1.55; }
+  .status { color: #4b5563; font-size: 13px; margin: 0 0 16px; }
+  .legend { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .legend ul { margin: 6px 0; padding-left: 20px; }
+  code { background: #f3f4f6; border: 1px solid var(--line); border-radius: 4px;
+         padding: 0 4px; font-size: 12px; }
+  .table-note { font-size: 13px; color: #4b5563; margin: 20px 0 6px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff;
+          border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  thead th { position: sticky; top: 0; z-index: 2; background: #1f2937; color: #fff;
+             text-align: left; padding: 10px; font-weight: 600; white-space: nowrap;
+             border-bottom: 2px solid #111827; }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid var(--line);
+             vertical-align: top; text-align: left; }
+  tbody tr:nth-child(even) td { background: #fafafa; }
+  tbody tr.row-ok td:first-child { border-left: 4px solid var(--ok); }
+  tbody tr.row-no td:first-child { border-left: 4px solid var(--no); }
+  tbody tr.row-q  td:first-child { border-left: 4px solid var(--q); }
+  .ok { color: var(--ok); font-weight: 600; }
+  .no { color: var(--no); font-weight: 600; }
+  .q  { color: var(--q);  font-weight: 600; }
+  .wrap { overflow-x: auto; border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<h1>PerfFusion - Laporan Konflik (Tahap C)</h1>
+<p class="status">Status: keputusan yang sudah diambil dicatat di <code>docs/user-decisions.md</code>; daftar versi mesin ada di <code>config/conflicts.json</code>. Sumber teks: <code>docs/conflicts.md</code>.</p>
+
+<section class="legend">
+  <h2 style="margin-top:0">Cara membaca laporan ini</h2>
+  <p>Modul performa bekerja dengan mengubah "tombol pengaturan" di dalam Android (file di <code>/sys</code>, <code>/proc</code>, properti sistem, dan sejenisnya). Konflik terjadi kalau dua modul atau lebih mengubah tombol yang sama dengan nilai berbeda - seperti dua orang menyetir satu mobil. Nama file, perintah, dan tombol sengaja tidak diterjemahkan karena harus sama persis dengan aslinya.</p>
+  <ul>
+    <li><strong>daemon</strong> = program kecil yang jalan terus di latar belakang.</li>
+    <li><strong>governor</strong> = pengatur kecepatan CPU (mode hemat / seimbang / kencang).</li>
+    <li><strong>JIT</strong> = penerjemah kode saat aplikasi berjalan; <strong>dexopt</strong> = penyiapan aplikasi Android agar cepat dibuka.</li>
+    <li><strong>WebUI</strong> = halaman atau aplikasi untuk mengatur modul.</li>
+    <li><strong>boot</strong> = proses menyalakan HP; <strong>bootloop</strong> = HP gagal menyala normal dan berulang restart.</li>
+    <li><strong>cara membatalkan</strong> = cara mengembalikan pengaturan ke semula.</li>
+  </ul>
+  <p>Arti tanda: <span class="ok">&#10004;</span> = sudah beres/diputuskan, <span class="no">&#10008;</span> = ditolak/dihapus, <span class="q">?</span> = belum diputuskan.</p>
+  <p>Keterangan: tanda &#10004; dipetakan dari keputusan per peran di <code>docs/user-decisions.md</code> (penjadwalan &#8594; AstralOpt, CPU governor &#8594; AZenith, thermal &#8594; AZenith thermalcore, WebUI &#8594; APK AZenith, tweak dexopt/JIT DexFusion &#8594; dipakai, AZenith &#8594; dipakai penuh) dan dari pengaman boot bersama yang sudah diterapkan. Stellar-Tweaks ditolak seluruhnya (C-STELLAR-01..05). Konflik daemon (C-DAEMON-01) diputuskan: thread RT diaktifkan.</p>
+</section>
+
+<p class="table-note">Judul kolom menempel di atas saat halaman di-scroll.</p>
+
+<div>
+<table>
+  <thead>
+    <tr>
+      <th>ID Konflik</th><th>ID Tweak</th><th>Modul/sumber</th><th>Yang dilakukan (persis)</th><th>Perangkat yang didukung</th><th>Klaim manfaat + bukti</th><th>Risiko / kerugian</th><th>Kenapa bentrok / tumpang tindih</th><th>Cara membatalkan</th><th>Keputusan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-SCHED-01</td><td>SCHED.AFFINITY.001</td><td>AstralOpt <code>tune.rs</code></td><td>menempelkan thread game ke inti CPU tertentu (little/big/prime)</td><td>HP Android arm64, semua chip</td><td>frame game lebih mulus (klaim pembuat, belum diukur)</td><td>thread bisa "kelaparan" tidak dapat giliran CPU; data cpuset bisa tertinggal</td><td>tiga modul menggeser thread yang sama</td><td>hentikan daemon, reboot</td><td><span class="ok">&#10004; APPROVED</span> (owner: AstralOpt)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-SCHED-02</td><td>SCHED.AFFINITY.101</td><td>AsoulOpt yang dibawa Uperf</td><td>penempatan thread lewat AsoulOpt</td><td>arm64</td><td>klaim manfaat yang sama</td><td>dua penjadwal saling berkelahi</td><td>sumber daya sama: penempatan thread</td><td>uninstall AsoulOpt</td><td><span class="no">&#10008; REJECTED</span> (AsoulOpt dihapus, pakai AstralOpt)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-SCHED-03</td><td>CPU.GOV.301</td><td>AZenith profilesettings</td><td>governor CPU per profil</td><td>luas</td><td>performa sesuai profil</td><td>bentrok dengan encore/uperf</td><td>sumber sama: <code>scaling_governor</code></td><td>reset profil</td><td><span class="ok">&#10004; SELESAI</span> (governor: AZenith)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-CPU-01</td><td>CPU.GOV.201</td><td>encore <code>service.sh</code></td><td>menulis governor bawaan ke semua <code>cpu*/scaling_governor</code></td><td>semua</td><td>mengembalikan governor yang wajar</td><td>menimpa governor modul lain</td><td>tombol (file) yang sama</td><td>governor bawaan yang sudah disimpan</td><td><span class="ok">&#10004; SELESAI</span> (governor: AZenith)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-CPU-02</td><td>CPU.GOV.301</td><td>AZenith</td><td>governor per profil</td><td>luas</td><td>adaptif</td><td>sama</td><td>tombol yang sama</td><td>reset profil</td><td><span class="ok">&#10004; SELESAI</span> (AZenith)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-THERM-01</td><td>THERMAL.303</td><td>AZenith thermalcore</td><td>belajar dan menyesuaikan panas secara adaptif</td><td>luas</td><td>suhu lebih stabil</td><td>bentrok dengan pengatur suhu bawaan pabrik</td><td>subsistem sama dengan tombol PPM milik encore</td><td>hapus props/config</td><td><span class="ok">&#10004; SELESAI</span> (AZenith thermalcore)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-THERM-02</td><td>THERMAL.202</td><td>encore</td><td><code>/proc/ppm/enabled</code> 0-&gt;1 + flag mitigasi</td><td>kebanyakan MediaTek</td><td>memperbaiki throttling yang bermasalah</td><td>bisa mematikan perlindungan panas</td><td>subsistem yang sama</td><td>n/a</td><td><span class="ok">&#10004; SELESAI</span> (pemenang: AZenith thermalcore)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-GPU-01</td><td>GPU.302</td><td>AZenith</td><td>governor/frekuensi GPU</td><td>luas</td><td>performa game</td><td>bisa tidak stabil</td><td>tumpang tindih dengan penanganan GPU encore</td><td>reset profil</td><td><span class="ok">&#10004; SELESAI</span> (AZenith disertakan penuh)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-WEBUI-01</td><td>WEBUI.601</td><td>DexFusion</td><td>halaman web pengaturan statis</td><td>semua</td><td>mode kompilasi per aplikasi</td><td>tidak ada</td><td>aplikasi pengaturan bersaing</td><td>n/a</td><td><span class="ok">&#10004; SELESAI</span> (referensi: APK AZenith)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-WEBUI-02</td><td>WEBUI.602</td><td>encore</td><td>WebUI Vue</td><td>semua</td><td>UI pengaturan lengkap</td><td>tidak ada</td><td>aplikasi pengaturan bersaing</td><td>n/a</td><td><span class="ok">&#10004; SELESAI</span> (referensi: APK AZenith)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-WEBUI-03</td><td>WEBUI.603</td><td>AZenith</td><td>APK manager</td><td>semua</td><td>UI aplikasi native</td><td>perlu pasang APK tambahan</td><td>aplikasi pengaturan bersaing</td><td>uninstall</td><td><span class="ok">&#10004; SELESAI</span> (referensi: APK AZenith)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-DEX-01</td><td>DEXOPT.401</td><td>DexFusion</td><td><code>debug.usejit=false</code> saat boot</td><td>semua</td><td>klaim "aplikasi lebih cepat dibuka", belum diukur</td><td>mematikan JIT; properti bawaan pabrik belum diverifikasi</td><td>satu-satunya modul yang menyentuh JIT</td><td>cabang OFF di <code>action.sh</code></td><td><span class="ok">&#10004; SELESAI</span> (DexFusion dipakai, cabang boost)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-BOOT-01</td><td>BOOTGUARD.701</td><td>AZenith</td><td>menonaktifkan modul setelah boot ke-2</td><td>semua</td><td>anti-bootloop</td><td>mematikan seluruh modul gabungan</td><td>dua pengaman boot yang berdiri sendiri</td><td>aktifkan manual</td><td><span class="ok">&#10004; SELESAI</span> (satu pengaman bersama, 3 boot)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-BOOT-02</td><td>BOOTGUARD.702</td><td>Uperf</td><td>menonaktifkan modul setelah boot ke-2</td><td>semua</td><td>anti-bootloop</td><td>sama</td><td>sama</td><td>aktifkan manual</td><td><span class="ok">&#10004; SELESAI</span> (satu pengaman bersama, 3 boot)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-INST-01</td><td>MODULE.INSTALL.703</td><td>Uperf</td><td><code>magisk --install-module asoulopt.zip</code></td><td>semua</td><td>optimasi thread tambahan</td><td>memasang modul kedua - tidak boleh di dalam modul gabungan</td><td>modul di dalam modul</td><td>n/a</td><td><span class="no">&#10008; DITOLAK</span> (tidak dibawa)</td></tr>
+    <tr class="row-ok"><td><span class="ok">&#10004;</span> C-DAEMON-01</td><td>SCHED.RT.002</td><td>AstralOpt</td><td>daemon jalan terus + thread RT (prioritas tinggi)</td><td>arm64</td><td>boost game</td><td>baterai/panas, risiko RT</td><td>4 daemon bersaing</td><td>stop</td><td><span class="ok">&#10004; APPROVED</span> (thread RT diaktifkan, 2026-12-06)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-STELLAR-01</td><td>SCHED.FEAS.801</td><td>Stellar <code>stellar-daemon</code></td><td>penjadwalan FEAS (klaim)</td><td>luas</td><td>frame mulus (klaim README, belum diukur)</td><td>daemon ke-5 yang menulis subsistem yang sama</td><td>sumber daya sama dengan AstralOpt/AZenith</td><td><code>stellar-daemon clean all</code></td><td><span class="no">&#10008; DITOLAK</span> (Stellar tidak diaktifkan)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-STELLAR-02</td><td>CPU.GOV.802 / THERMAL.803</td><td>Stellar</td><td>governor + thermal + DVFS (klaim)</td><td>luas</td><td>performa game (klaim)</td><td>bentrok dengan governor AZenith dan thermalcore</td><td>subsistem sysfs yang sama</td><td><code>stellar-daemon clean tweaks</code></td><td><span class="no">&#10008; DITOLAK</span> (Stellar tidak diaktifkan)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-STELLAR-03</td><td>WEBUI.804</td><td>Stellar <code>webroot/</code></td><td>WebUI lewat aplikasi WebUI X eksternal</td><td>semua</td><td>UI pengaturan</td><td>UI ke-4; butuh aplikasi tambahan</td><td>bersaing dengan APK AZenith</td><td>n/a</td><td><span class="no">&#10008; DITOLAK</span> (Stellar tidak diaktifkan)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-STELLAR-04</td><td>SETTINGS.805</td><td>Stellar <code>uninstall.sh:8-12</code></td><td>saat uninstall, mereset setelan global+secure untuk SEMUA paket</td><td>semua</td><td>tidak ada</td><td>menghapus setelan aplikasi lain di HP</td><td>langkah pembersihan yang berbahaya</td><td>tidak bisa dibatalkan</td><td><span class="no">&#10008; DITOLAK</span> (Stellar tidak diaktifkan)</td></tr>
+    <tr class="row-no"><td><span class="no">&#10008;</span> C-STELLAR-05</td><td>(semua Stellar)</td><td>README Stellar</td><td>pembuatnya sendiri memperingatkan jangan menjalankan modul performa lain bersamaan</td><td>semua</td><td>n/a</td><td>merge justru skenario itu</td><td>keselamatan</td><td>n/a</td><td><span class="no">&#10008; DITOLAK</span> (Stellar tidak diaktifkan)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Ringkasan bahasa awam</h2>
+<ul>
+  <li><strong>Penjadwalan thread (antrean kerja CPU)</strong>: AstralOpt (penempatan thread/RT/uclamp), AsoulOpt (dibawa Uperf), profil AZenith, dan encore semuanya menggeser thread game yang sama. Seharusnya hanya satu yang mengatur.</li>
+  <li><strong>Governor CPU (pengatur kecepatan CPU)</strong>: encore menulis <code>scaling_governor</code> untuk setiap CPU; profil AZenith dan uperf powercfg juga mengubah kebijakan CPU. Ini bentrok langsung.</li>
+  <li><strong>Thermal (panas)</strong>: AZenith thermalcore belajar dan menyesuaikan; encore menyalakan PPM MediaTek dan flag mitigasi. Mereka bisa saling melawan, dan juga melawan pengatur panas bawaan pabrik.</li>
+  <li><strong>WebUI (layar pengaturan)</strong>: tiga UI bersaing (webroot DexFusion, webroot encore, APK AZenith). Harus dipilih satu (Tahap D).</li>
+  <li><strong>Keamanan boot</strong>: AZenith dan Uperf masing-masing mematikan modul pada boot kedua. Kalau digabung begitu saja, satu kegagalan mematikan semuanya.</li>
+  <li><strong>Stellar-Tweaks</strong> (ditambahkan belakangan): daemon-nya mengklaim penjadwalan FEAS, penggantian governor, thermal/DVFS, dan bypass charging - peran yang persis sudah diberikan ke AstralOpt dan AZenith. README-nya sendiri memperingatkan jangan menjalankan modul performa bersamaan. <code>uninstall.sh</code>-nya juga mereset setelan global/secure semua paket di HP. Daemon-nya binary jadi tanpa sumber, jadi apa yang persis ditulisnya tidak diketahui.</li>
+  <li><strong>Uperf memasang AsoulOpt</strong> sebagai modul di dalam modul; itu tidak boleh dibawa ke modul gabungan.</li>
+</ul>
+
+<h2>Kombinasi yang secara teknis bisa jalan bersama (terbukti dari pemeriksaan kode)</h2>
+<ul>
+  <li>Properti dexopt DexFusion + penjadwal apa pun: sumber daya berbeda (properti vs cpuset), tidak ada tulisan yang sama. Tetap berisiko karena <code>debug.usejit=false</code> mengubah perilaku semua aplikasi.</li>
+  <li>Properti MediaTek milik Uperf (<code>ro.mtk_perf_*</code>) + AstralOpt: sumber daya berbeda, tapi keduanya berorientasi MediaTek.</li>
+  <li>WebUI saling eksklusif sebagai UI utama, tapi webroot encore bisa dipakai ulang sebagai satu-satunya UI sementara yang lain dibuang.</li>
+</ul>
+
+<h2>Keputusan yang dibutuhkan dari user</h2>
+<ol>
+  <li>Pemilik penjadwal: AstralOpt / AsoulOpt / AZenith / encore / tidak ada.</li>
+  <li>Pemilik governor CPU: encore / AZenith / uperf / tidak ada.</li>
+  <li>Pemilik thermal: AZenith thermalcore / encore / bawaan pabrik.</li>
+  <li>Referensi WebUI: encore / DexFusion / APK AZenith / tidak ada / desain baru.</li>
+  <li>Sertakan tweak dexopt/JIT DexFusion? (perilaku bawaan OFF)</li>
+  <li>Sertakan APK manager AZenith dan daemon-daemonnya?</li>
+  <li>Pakai satu pengaman boot bersama (3 boot gagal) menggantikan dua pengaman per modul?</li>
+</ol>
+
+<h2>Yang sudah dijawab</h2>
+<p>Dicatat di <code>docs/user-decisions.md</code>: penjadwalan &#8594; AstralOpt, CPU governor &#8594; AZenith, thermal &#8594; AZenith thermalcore, WebUI &#8594; APK AZenith, tweak dexopt/JIT DexFusion &#8594; dipakai, AZenith &#8594; dipakai penuh. Selain itu C-SCHED-01 dipakai dan C-SCHED-02 dihapus.</p>
+<p>Ditolak: seluruh Stellar-Tweaks (C-STELLAR-01..05) - daemon, WebUI, dan tweaknya tidak diaktifkan.</p>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+[package]
+name = "AstralOpt"
+version = "0.1.0"
+edition = "2024"
+
+# No external crates -- std only, so this stays trivial to cross-compile
+# for Android (aarch64-linux-android) without pulling in a C toolchain
+# for dependency crates. The one non-std symbol is __android_log_write,
+# linked from the NDK sysroot's liblog (-llog, provided by cargo-ndk).
+[dependencies]
+
+[[bin]]
+name = "AstralOpt"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
