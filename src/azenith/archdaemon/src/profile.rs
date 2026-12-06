@@ -136,7 +136,7 @@ pub fn is_manual_mode(ctx: &DaemonContext) -> bool {
 pub fn show_sidepanel(app_label: &str) {
     let safe_label = crate::util::escape_shell_string(app_label);
     let _ = systemv(&format!(
-        "su -c \"am broadcast -a zx.azenith.ACTION_SHOW_SIDEPANEL -n zx.azenith/.receiver.ZenithReceiver --es sidepanel_pkg '{safe_label}' >/dev/null 2>&1\""
+        "su -c \"am broadcast -a com.Perf.Fusion.ACTION_SHOW_SIDEPANEL -n com.Perf.Fusion/.receiver.ZenithReceiver --es sidepanel_pkg '{safe_label}' >/dev/null 2>&1\""
     ));
     log_info!("sidepanel", "broadcast action=show app={}", app_label);
 }

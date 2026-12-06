@@ -24,7 +24,7 @@ readonly TMP_APK="$TMP_DIR/AZenith_install.apk"
 
 # Check if app is installed
 _app_installed() {
-	pm path zx.azenith >/dev/null 2>&1
+	pm path com.Perf.Fusion >/dev/null 2>&1
 }
 
 # Check if service binary exists
@@ -95,7 +95,7 @@ install_manager() {
 	if echo "$result" | grep -iq "Success"; then
 		printf "[✓] AZenith Manager installed successfully\n"
 
-		pm enable --user 0 zx.azenith/.Launcher >/dev/null 2>&1
+		pm enable --user 0 com.Perf.Fusion/.Launcher >/dev/null 2>&1
 
 		echo "- Launching manager..."
 		sleep 1

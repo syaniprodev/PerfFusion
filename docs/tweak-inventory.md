@@ -32,7 +32,7 @@ Status: Stage A/B complete; decisions in `docs/user-decisions.md`.
 | MTK.PROP.501 | Uperf `magisk/system.prop` | `ro.mtk_perf_simple_start_win=0` etc. | 3 props | boot | SOURCE_CONFIRMED | MTK-only | module uninstall |
 | WEBUI.601 | DexFusion `webroot/index.html` | static web UI | per-app compile mode | manual | SOURCE_CONFIRMED | none | n/a |
 | WEBUI.602 | encore `webroot/` | Vue WebUI | settings, games, lite mode | manual | SOURCE_CONFIRMED | none | n/a |
-| WEBUI.603 | AZenith `manager/` APK `zx.azenith` | native Android manager app | profiles, game space, settings | manual | SOURCE_CONFIRMED | extra APK install | uninstall.sh |
+| WEBUI.603 | AZenith `manager/` APK `com.Perf.Fusion` | native Android manager app | profiles, game space, settings | manual | SOURCE_CONFIRMED | extra APK install | uninstall.sh |
 | BOOTGUARD.701 | AZenith `post-fs-data.sh:30-51` | boot counter, disables module on 2nd boot | `BOOTCOUNT>1` -> `disable` | post-fs-data | SOURCE_CONFIRMED | can disable after one failed boot | manual enable |
 | BOOTGUARD.702 | Uperf `post-fs-data.sh` | `flag/need_recuser` disables module on 2nd boot | same pattern | post-fs-data | SOURCE_CONFIRMED | can disable after one failed boot | manual enable |
 | MODULE.INSTALL.703 | Uperf `setup.sh:104-135` | `magisk --install-module asoulopt.zip` | installs AsoulOpt | install | SOURCE_CONFIRMED | not allowed inside merged module | n/a |

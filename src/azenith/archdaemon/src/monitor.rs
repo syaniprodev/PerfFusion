@@ -186,7 +186,7 @@ pub fn reload_gamelist_cache_at(ctx: &mut crate::core::DaemonContext, path: &str
     drop(cache);
     drop(_mutex);
 
-    if path == GAMELIST && std::path::Path::new("/data/data/zx.azenith/API").exists() {
+    if path == GAMELIST && std::path::Path::new("/data/data/com.Perf.Fusion/API").exists() {
         let tmp = format!("{}.tmp", crate::core::GAMELIST_APP);
         if fs::write(&tmp, &content).is_ok() {
             use std::os::unix::fs::PermissionsExt;

@@ -297,12 +297,12 @@ pub(crate) fn write_atomic(path: &str, data: &str) -> bool {
     true
 }
 
-/// Best-effort atomic mirror into `/data/data/zx.azenith/API/<filename>` so the
+/// Best-effort atomic mirror into `/data/data/com.Perf.Fusion/API/<filename>` so the
 /// manager app and GameSpace overlay can read status/FPS directly via `java.io.File`
 /// without spawning root `SuFileInputStream` shells.
 pub(crate) fn mirror_to_app_api(filename: &str, data: &str) {
-    const APP_DATA_DIR: &str = "/data/data/zx.azenith";
-    const APP_API_DIR: &str = "/data/data/zx.azenith/API";
+    const APP_DATA_DIR: &str = "/data/data/com.Perf.Fusion";
+    const APP_API_DIR: &str = "/data/data/com.Perf.Fusion/API";
     if !std::path::Path::new(APP_DATA_DIR).exists() {
         return;
     }

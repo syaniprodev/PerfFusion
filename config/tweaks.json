@@ -94,7 +94,7 @@
       "id": "WEBUI.603",
       "owner": "AZenith",
       "source": "src/azenith/manager",
-      "mechanism": "manager APK zx.azenith",
+      "mechanism": "manager APK com.Perf.Fusion",
       "status": "APPROVED",
       "risk": "low",
       "revert": "uninstall.sh"

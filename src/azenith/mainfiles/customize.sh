@@ -27,7 +27,7 @@ API_LEVEL=$(getprop ro.build.version.sdk)
 readonly APK_COMP="$MODPATH/AZenith.apk"
 readonly TMP_DIR="/data/local/tmp"
 readonly TMP_APK="$TMP_DIR/AZenith_install.apk"
-readonly APP_PKG="zx.azenith"
+readonly APP_PKG="com.Perf.Fusion"
 
 # Create File
 make_node() {
@@ -369,7 +369,7 @@ fi
 # Enable Launcher and grant permissions ONLY if app installed successfully
 if [ "$APP_INSTALLED" = "true" ]; then
     echo "- Enabling Launcher..."
-    pm enable --user 0 zx.azenith/.Launcher > /dev/null 2>&1
+    pm enable --user 0 com.Perf.Fusion/.Launcher > /dev/null 2>&1
 
     # The module is not mounted yet, so the binary is staged to /data/local/tmp instead of
     # being run from $MODPATH; it is removed again as soon as the grants are done.

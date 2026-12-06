@@ -729,4 +729,26 @@
     <string name="media_editor_trim">Trim Video</string>
     <string name="media_editor_max_duration">Max %1$ds</string>
     <string name="media_editor_export_failed">Failed to save media</string>
+    <string name="astralopt_settings">AstralOpt Scheduling</string>
+    <string name="astralopt_settings_desc">Game thread scheduling and CPU boost tuning</string>
+    <string name="astralopt_applies_next_boot">Saved values apply the next time the AstralOpt daemon starts (reboot).</string>
+    <string name="section_astral_rt">Real-time scheduling</string>
+    <string name="astral_rt">RT game threads</string>
+    <string name="astral_rt_desc">Run the game\'s main thread at real-time priority</string>
+    <string name="astral_scope">RT scope</string>
+    <string name="astral_scope_desc">Which CPU cluster is eligible for real-time scheduling</string>
+    <string name="astral_priority">RT priority</string>
+    <string name="astral_priority_desc">1 (low) to 99 (high)</string>
+    <string name="section_astral_boost">Boost</string>
+    <string name="astral_walt">WALT tuning</string>
+    <string name="astral_walt_desc">Apply WALT scheduler sysctls when the kernel exposes them</string>
+    <string name="astral_boost">schedtune / uclamp boost</string>
+    <string name="astral_boost_desc">Raise the game thread capacity floor</string>
+    <string name="astral_uclamp_prime">uclamp prime min</string>
+    <string name="astral_uclamp_big">uclamp big min</string>
+    <string name="astral_uclamp_all">uclamp all min</string>
+    <string name="astral_stune_prime">schedtune prime boost</string>
+    <string name="astral_stune_big">schedtune big boost</string>
+    <string name="dexfusion_boost">Dexopt / JIT boost</string>
+    <string name="dexfusion_boost_desc">Apply DexFusion dexopt, dexpreload and JIT tweaks</string>
 </resources>

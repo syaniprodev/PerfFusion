@@ -133,8 +133,8 @@ pub fn notify(title: &str, fmt: &str, chrono: bool, timeout_ms: i32, args: Optio
     let safe_title = escape_shell_string(title);
     let safe_message = escape_shell_string(&message);
 
-    let action = "zx.azenith.ACTION_MANAGE";
-    let component = "zx.azenith/zx.azenith.receiver.ZenithReceiver";
+    let action = "com.Perf.Fusion.ACTION_MANAGE";
+    let component = "com.Perf.Fusion/com.Perf.Fusion.receiver.ZenithReceiver";
     let chrono_str = if chrono { "true" } else { "false" };
 
     let status = if timeout_ms > 0 {
@@ -158,7 +158,7 @@ pub fn toast(message: &str) {
     if archconfig::load().show_toast {
         let safe_message = escape_shell_string(message);
         let exit = systemv(&format!(
-            "su -c \"am broadcast -a zx.azenith.ACTION_MANAGE -n zx.azenith/.receiver.ZenithReceiver --es toasttext '{safe_message}' >/dev/null 2>&1\""
+            "su -c \"am broadcast -a com.Perf.Fusion.ACTION_MANAGE -n com.Perf.Fusion/.receiver.ZenithReceiver --es toasttext '{safe_message}' >/dev/null 2>&1\""
         ));
         if exit != 0 {
             log_warn!("notify", "toast broadcast failed message={message}");

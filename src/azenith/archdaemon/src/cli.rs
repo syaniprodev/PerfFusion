@@ -336,7 +336,7 @@ pub fn clearlogs() {
         }
     }
     log_info!("cli", "cleared all log files and rotated generations");
-    systemv("su -c \"am broadcast -a zx.azenith.ACTION_MANAGE -n zx.azenith/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1\"");
+    systemv("su -c \"am broadcast -a com.Perf.Fusion.ACTION_MANAGE -n com.Perf.Fusion/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1\"");
 }
 
 // ---------------------------------------------------------------------------
@@ -380,7 +380,7 @@ pub fn shownotifications() {
 // hidenotifications
 // ---------------------------------------------------------------------------
 pub fn hidenotifications() {
-    systemv("su -c \"am broadcast -a zx.azenith.ACTION_MANAGE -n zx.azenith/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1\"");
+    systemv("su -c \"am broadcast -a com.Perf.Fusion.ACTION_MANAGE -n com.Perf.Fusion/.receiver.ZenithReceiver --ez clearall true >/dev/null 2>&1\"");
 }
 
 // ---------------------------------------------------------------------------
@@ -413,25 +413,25 @@ pub fn expose_telemetry_access() {
         "cur_freq", "max_freq", "min_freq", "load", "utilization",
     ];
 
-    fileops::create_dir_all_best_effort("/data/data/zx.azenith/API");
+    fileops::create_dir_all_best_effort("/data/data/com.Perf.Fusion/API");
     fileops::create_dir_all_best_effort("/data/adb/.config/AZenith/API");
     archconfig::sync_mirror();
     let mirror_pairs = [
-        ("/data/adb/.config/AZenith/API/current_profile", "/data/data/zx.azenith/API/current_profile"),
-        ("/data/adb/.config/AZenith/API/gameinfo", "/data/data/zx.azenith/API/gameinfo"),
-        ("/data/adb/.config/AZenith/API/current_modes", "/data/data/zx.azenith/API/current_modes"),
-        ("/data/adb/.config/AZenith/API/record_state", "/data/data/zx.azenith/API/record_state"),
-        ("/data/adb/.config/AZenith/API/current_fps", "/data/data/zx.azenith/API/current_fps"),
-        ("/data/adb/.config/AZenith/app_status", "/data/data/zx.azenith/API/app_status"),
-        ("/data/adb/.config/AZenith/gamelist/azenithApplist.json", "/data/data/zx.azenith/API/azenithApplist.json"),
+        ("/data/adb/.config/AZenith/API/current_profile", "/data/data/com.Perf.Fusion/API/current_profile"),
+        ("/data/adb/.config/AZenith/API/gameinfo", "/data/data/com.Perf.Fusion/API/gameinfo"),
+        ("/data/adb/.config/AZenith/API/current_modes", "/data/data/com.Perf.Fusion/API/current_modes"),
+        ("/data/adb/.config/AZenith/API/record_state", "/data/data/com.Perf.Fusion/API/record_state"),
+        ("/data/adb/.config/AZenith/API/current_fps", "/data/data/com.Perf.Fusion/API/current_fps"),
+        ("/data/adb/.config/AZenith/app_status", "/data/data/com.Perf.Fusion/API/app_status"),
+        ("/data/adb/.config/AZenith/gamelist/azenithApplist.json", "/data/data/com.Perf.Fusion/API/azenithApplist.json"),
     ];
     for (src, dst) in &mirror_pairs {
         if let Ok(content) = std::fs::read_to_string(src) {
             let _ = crate::io::write2file(dst, false, false, &content);
         }
     }
-    chmod("/data/data/zx.azenith/API", 0o777);
-    chmodg("/data/data/zx.azenith/API/*", 0o644);
+    chmod("/data/data/com.Perf.Fusion/API", 0o777);
+    chmodg("/data/data/com.Perf.Fusion/API/*", 0o644);
     chmodg("/data/adb/.config/AZenith/API/*", 0o644);
 
     for node in &cpu_nodes {
@@ -460,30 +460,30 @@ pub fn expose_telemetry_access() {
 // grant_app_permissions
 // ---------------------------------------------------------------------------
 pub fn grant_app_permissions() {
-    systemv("pm grant zx.azenith android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1");
-    systemv("pm grant zx.azenith android.permission.POST_NOTIFICATIONS >/dev/null 2>&1");
-    systemv("pm grant zx.azenith android.permission.READ_MEDIA_IMAGES >/dev/null 2>&1");
-    systemv("pm grant zx.azenith android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1");
-    systemv("pm grant zx.azenith android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1");
-    systemv("pm grant zx.azenith android.permission.BATTERY_STATS >/dev/null 2>&1");
-    systemv("pm grant zx.azenith android.permission.DUMP >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.READ_EXTERNAL_STORAGE >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.POST_NOTIFICATIONS >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.READ_MEDIA_IMAGES >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.PACKAGE_USAGE_STATS >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.BATTERY_STATS >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.DUMP >/dev/null 2>&1");
 
-    systemv("appops set zx.azenith SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith WRITE_SETTINGS allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith GET_USAGE_STATS allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith RUN_IN_BACKGROUND allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion WRITE_SETTINGS allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion GET_USAGE_STATS allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion RUN_IN_BACKGROUND allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion ACCESS_RESTRICTED_SETTINGS allow >/dev/null 2>&1");
 
-    systemv("pm grant zx.azenith android.permission.QUERY_ALL_PACKAGES >/dev/null 2>&1");
-    systemv("pm grant zx.azenith com.android.permission.GET_INSTALLED_APPS >/dev/null 2>&1");
-    systemv("appops set zx.azenith android:query_all_packages allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith query_all_packages allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith android:get_installed_apps allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith GET_INSTALLED_APPS allow >/dev/null 2>&1");
-    systemv("appops set zx.azenith 10022 allow >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion android.permission.QUERY_ALL_PACKAGES >/dev/null 2>&1");
+    systemv("pm grant com.Perf.Fusion com.android.permission.GET_INSTALLED_APPS >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion android:query_all_packages allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion query_all_packages allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion android:get_installed_apps allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion GET_INSTALLED_APPS allow >/dev/null 2>&1");
+    systemv("appops set com.Perf.Fusion 10022 allow >/dev/null 2>&1");
 
-    systemv("dumpsys deviceidle whitelist +zx.azenith >/dev/null 2>&1");
+    systemv("dumpsys deviceidle whitelist +com.Perf.Fusion >/dev/null 2>&1");
 
     log_info!("cli", "app permissions granted");
 }

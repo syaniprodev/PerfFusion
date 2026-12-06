@@ -106,14 +106,14 @@
             android:icon="@mipmap/ic_launcher_gamespace"
             android:label="@string/zx_gamespace_name"
             android:launchMode="singleTask"
-            android:taskAffinity="zx.azenith.gamespace"
+            android:taskAffinity="com.Perf.Fusion.gamespace"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:theme="@style/Theme.AZenith" />
         
         <receiver android:name=".receiver.ZenithReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="zx.azenith.ACTION_MANAGE" />
+                <action android:name="com.Perf.Fusion.ACTION_MANAGE" />
             </intent-filter>
         </receiver>
    
@@ -147,7 +147,7 @@
             android:name=".RefreshRateReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="zx.azenith.SET_FPS" />
+                <action android:name="com.Perf.Fusion.SET_FPS" />
             </intent-filter>
         </receiver>
 

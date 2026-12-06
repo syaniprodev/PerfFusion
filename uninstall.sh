@@ -19,6 +19,14 @@ q sys.azenith-rianixiathermalcore
 q sys.azenith-service
 q sys.azenith-appmonitoring
 
+# Restore DexFusion-owned props from its ledger (original values only, never
+# guessed defaults). The ledger lives in the module dir, so this must run
+# before the module is removed.
+DEXFUSION="$MODULE_DIR/bin/dexfusion.sh"
+if [ -f "$DEXFUSION" ] && [ -f "$MODULE_DIR/state/dexfusion.ledger" ]; then
+    MODDIR="$MODULE_DIR" sh "$DEXFUSION" off
+fi
+
 # AZenith properties (same set as the source module).
 resetprop | awk -F'[][]' '/persist\.sys\.azenith/ {print $2}' | while read -r prop; do
     resetprop -p --delete "$prop"
@@ -32,18 +40,19 @@ for prop in persist.sys.rynx.learning_enabled persist.sys.rynx.thermalcore-bigda
     resetprop -p --delete "$prop"
 done
 
-# DexFusion runtime props are not reverted here: run `bin/dexfusion.sh off`
-# before uninstalling if you want them cleared. See docs/user-decisions.md.
+# DexFusion runtime props are restored above from its ledger. Anything left
+# (external changes, no ledger) is kept: run `bin/dexfusion.sh off` before
+# uninstalling if you want it handled first. See docs/user-decisions.md.
 
 rm -rf \
     "$ADB_ROOT/.config/AZenith" \
     "$ADB_ROOT/.config/AstralOpt" \
     "$DATA_ROOT/AZenith" \
-    "$DATA_ROOT/data/zx.azenith"
+    "$DATA_ROOT/data/com.Perf.Fusion"
 
 [ -d "$MODULE_DIR" ] && : > "$MODULE_DIR/remove"
 
-pm uninstall zx.azenith >/dev/null 2>&1 &
+pm uninstall com.Perf.Fusion >/dev/null 2>&1 &
 
 for dir in "$ADB_ROOT/ap/bin" "$ADB_ROOT/ksu/bin"; do
     [ -d "$dir" ] || continue

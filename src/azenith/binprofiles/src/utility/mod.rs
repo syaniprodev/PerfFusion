@@ -178,7 +178,7 @@ pub fn setrefreshrates(rate: &str) {
     let target_fps = rate.parse::<i32>().unwrap_or(60);
 
     let status = systemv(&format!(
-        "am broadcast -a zx.azenith.SET_FPS -n zx.azenith/.RefreshRateReceiver --ei fps {}",
+        "am broadcast -a com.Perf.Fusion.SET_FPS -n com.Perf.Fusion/.RefreshRateReceiver --ei fps {}",
         target_fps
     ));
 

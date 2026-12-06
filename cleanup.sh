@@ -20,13 +20,13 @@ cleanup_modules() {
     done
 
     until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
-    pm uninstall zx.azenith >/dev/null 2>&1
+    pm uninstall com.Perf.Fusion >/dev/null 2>&1
 
     rm -rf \
         "/data/adb/.config/AZenith" \
         "/data/adb/.config/AstralOpt" \
         "/data/AZenith" \
-        "/data/data/zx.azenith"
+        "/data/data/com.Perf.Fusion"
 
     for dir in "/data/adb/ap/bin" "/data/adb/ksu/bin"; do
         [ -d "$dir" ] || continue

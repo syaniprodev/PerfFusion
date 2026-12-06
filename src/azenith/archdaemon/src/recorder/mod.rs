@@ -581,8 +581,8 @@ fn write_record_state(content: &str) {
     let _ = std::fs::write(&tmp, &line);
     let _ = std::fs::rename(&tmp, RECORD_STATE_PATH);
 
-    const RECORD_STATE_APP_PATH: &str = "/data/data/zx.azenith/API/record_state";
-    if std::path::Path::new("/data/data/zx.azenith/API").exists() {
+    const RECORD_STATE_APP_PATH: &str = "/data/data/com.Perf.Fusion/API/record_state";
+    if std::path::Path::new("/data/data/com.Perf.Fusion/API").exists() {
         let app_tmp = format!("{}.tmp", RECORD_STATE_APP_PATH);
         if std::fs::write(&app_tmp, &line).is_ok() {
             use std::os::unix::fs::PermissionsExt;

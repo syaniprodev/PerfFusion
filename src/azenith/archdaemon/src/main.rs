@@ -196,7 +196,7 @@ fn real_main() -> c_int {
 }
 
 fn open_app_main_activity() {
-    systemv("/system/bin/am start -a android.intent.action.MAIN zx.azenith/.MainActivity");
+    systemv("/system/bin/am start -a android.intent.action.MAIN com.Perf.Fusion/.MainActivity");
 }
 
 fn main() {

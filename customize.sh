@@ -13,7 +13,7 @@ API_LEVEL=$(getprop ro.build.version.sdk)
 readonly APK_COMP="$MODPATH/AZenith.apk"
 readonly TMP_DIR="/data/local/tmp"
 readonly TMP_APK="$TMP_DIR/AZenith_install.apk"
-readonly APP_PKG="zx.azenith"
+readonly APP_PKG="com.Perf.Fusion"
 
 _prepare_apk() {
     if [ ! -f "$APK_COMP" ]; then

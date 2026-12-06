@@ -26,8 +26,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 pub const CONFIG_DIR: &str = "/data/adb/.config/AZenith";
 pub const CONFIG_PATH: &str = "/data/adb/.config/AZenith/config.json";
 pub const CONFIG_LOCK_PATH: &str = "/data/adb/.config/AZenith/.config.lock";
-pub const APP_API_DIR: &str = "/data/data/zx.azenith/API";
-pub const APP_CONFIG_MIRROR_PATH: &str = "/data/data/zx.azenith/API/config.json";
+pub const APP_API_DIR: &str = "/data/data/com.Perf.Fusion/API";
+pub const APP_CONFIG_MIRROR_PATH: &str = "/data/data/com.Perf.Fusion/API/config.json";
 
 static TMP_SEQ: AtomicU32 = AtomicU32::new(0);
 
@@ -654,10 +654,10 @@ pub fn write_atomic_in_dir(dest: &Path, bytes: &[u8], mode: u32) -> io::Result<(
     Ok(())
 }
 
-/// Best-effort mirror to `/data/data/zx.azenith/API/config.json`:
+/// Best-effort mirror to `/data/data/com.Perf.Fusion/API/config.json`:
 /// - Atomic write (tmp in same folder + fsync + rename)
-/// - `chmod 0644` (and `0777` on `/data/data/zx.azenith/API` like `API/current_profile`)
-/// - `chown` and SELinux `security.selinux` context inheritance from `/data/data/zx.azenith`
+/// - `chmod 0644` (and `0777` on `/data/data/com.Perf.Fusion/API` like `API/current_profile`)
+/// - `chown` and SELinux `security.selinux` context inheritance from `/data/data/com.Perf.Fusion`
 pub fn mirror_to_app_api(mirror_path: &Path, bytes: &[u8]) {
     let Some(api_dir) = mirror_path.parent() else {
         return;
@@ -675,7 +675,7 @@ pub fn mirror_to_app_api(mirror_path: &Path, bytes: &[u8]) {
         return;
     }
 
-    // Inherit uid/gid and SELinux label from `/data/data/zx.azenith` when available
+    // Inherit uid/gid and SELinux label from `/data/data/com.Perf.Fusion` when available
     // so the unprivileged manager process can read `API/config.json` under strict SELinux.
     if let Some(meta) = app_meta {
         let uid = meta.uid();
@@ -746,7 +746,7 @@ pub fn try_load_from(path: &Path) -> io::Result<AZenithConfig> {
 }
 
 /// Atomically update `CONFIG_PATH` under `.config.lock` (flock), and mirror to
-/// `/data/data/zx.azenith/API/config.json`.
+/// `/data/data/com.Perf.Fusion/API/config.json`.
 pub fn update<F>(mutator: F) -> io::Result<AZenithConfig>
 where
     F: FnOnce(&mut AZenithConfig),
@@ -760,13 +760,13 @@ where
 }
 
 /// Atomically save a complete `AZenithConfig` to `CONFIG_PATH` under `.config.lock`
-/// and mirror to `/data/data/zx.azenith/API/config.json`.
+/// and mirror to `/data/data/com.Perf.Fusion/API/config.json`.
 pub fn save(cfg: &AZenithConfig) -> io::Result<()> {
     let cloned = cfg.clone();
     update(|c| *c = cloned).map(|_| ())
 }
 
-/// Sync the current `CONFIG_PATH` to `/data/data/zx.azenith/API/config.json` (used by `--setup-access`).
+/// Sync the current `CONFIG_PATH` to `/data/data/com.Perf.Fusion/API/config.json` (used by `--setup-access`).
 pub fn sync_mirror() {
     if let Ok(bytes) = fs::read(CONFIG_PATH) {
         mirror_to_app_api(Path::new(APP_CONFIG_MIRROR_PATH), &bytes);

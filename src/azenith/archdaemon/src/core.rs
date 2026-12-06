@@ -38,13 +38,13 @@ pub const LOG_MAX_BYTES: usize = 512 * 1024;
 pub const LOG_KEEP_FILES: i32 = 2;
 
 pub const PROFILE_MODE: &str = "/data/adb/.config/AZenith/API/current_profile";
-pub const PROFILE_MODE_APP: &str = "/data/data/zx.azenith/API/current_profile";
+pub const PROFILE_MODE_APP: &str = "/data/data/com.Perf.Fusion/API/current_profile";
 pub const GAME_INFO: &str = "/data/adb/.config/AZenith/API/gameinfo";
-pub const GAME_INFO_APP: &str = "/data/data/zx.azenith/API/gameinfo";
+pub const GAME_INFO_APP: &str = "/data/data/com.Perf.Fusion/API/gameinfo";
 pub const GAMELIST: &str = "/data/adb/.config/AZenith/gamelist/azenithApplist.json";
-pub const GAMELIST_APP: &str = "/data/data/zx.azenith/API/azenithApplist.json";
+pub const GAMELIST_APP: &str = "/data/data/com.Perf.Fusion/API/azenithApplist.json";
 pub const DAEMON_MODES: &str = "/data/adb/.config/AZenith/API/current_modes";
-pub const DAEMON_MODES_APP: &str = "/data/data/zx.azenith/API/current_modes";
+pub const DAEMON_MODES_APP: &str = "/data/data/com.Perf.Fusion/API/current_modes";
 pub const MODULE_PROP: &str = "/data/adb/modules/AZenith/module.prop";
 pub const MODULE_UPDATE: &str = "/data/adb/modules/AZenith/update";
 pub const MODULE_REMOVE: &str = "/data/adb/modules/AZenith/remove";

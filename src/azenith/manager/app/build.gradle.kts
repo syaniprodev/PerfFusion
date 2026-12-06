@@ -14,12 +14,12 @@ plugins {
 
 
 android {
-    namespace = "zx.azenith"
+    namespace = "com.Perf.Fusion"
     compileSdk = 37
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "zx.azenith"
+        applicationId = "com.Perf.Fusion"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
