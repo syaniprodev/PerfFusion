@@ -48,11 +48,11 @@ jobs:
           CARGO_TARGET_DIR: ${{ github.workspace }}/build/target
         run: |
           set -euo pipefail
-          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/astralopt/Astral/Cargo.toml
-          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/archdaemon/Cargo.toml --bin azenith-service
-          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/binprofiles/Cargo.toml
-          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/thermalcore/Cargo.toml --bin rianixia-thermalcore
-          cargo ndk -t arm64-v8a -p 29 build --release --manifest-path src/azenith/sysdaemon/Cargo.toml
+          (cd src/astralopt/Astral && cargo ndk -t arm64-v8a -p 29 build --release)
+          (cd src/azenith/archdaemon && cargo ndk -t arm64-v8a -p 29 build --release --bin azenith-service)
+          (cd src/azenith/binprofiles && cargo ndk -t arm64-v8a -p 29 build --release)
+          (cd src/azenith/thermalcore && cargo ndk -t arm64-v8a -p 29 build --release --bin rianixia-thermalcore)
+          (cd src/azenith/sysdaemon && cargo ndk -t arm64-v8a -p 29 build --release)
 
       - name: Collect binaries
         run: |
