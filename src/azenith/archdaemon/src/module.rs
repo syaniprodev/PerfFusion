@@ -37,10 +37,10 @@ fn line_starts_with(lines: &[String], prefix: &str) -> bool {
 pub fn is_kanged() {
     let lines = read_module_prop_lines();
 
-    if !line_starts_with(&lines, "name=AZenith火") {
+    if !line_starts_with(&lines, "name=PerfFusion") {
         doorprize();
     }
-    if !line_starts_with(&lines, "author=ArchHaven Developers") {
+    if !line_starts_with(&lines, "author=PerfFusion") {
         doorprize();
     }
 }
@@ -73,7 +73,7 @@ pub fn check_module_version() {
 
     if !line_starts_with(&lines, &expected) {
         log_fatal!("integrity", "version mismatch expected={} path={}", daemon_version, MODULE_PROP);
-        notify("Daemon Error", "AZenith version mismatch, please reinstall!", true, 0, None);
+        notify("Daemon Error", "PerfFusion version mismatch, please reinstall!", true, 0, None);
         set("sys.azenith.service", "");
         set("sys.azenith.state", "stopped");
         std::process::exit(1);

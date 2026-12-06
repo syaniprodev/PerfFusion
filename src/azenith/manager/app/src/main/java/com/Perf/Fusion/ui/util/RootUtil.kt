@@ -376,7 +376,7 @@ object RootUtils {
     }
 
     fun isUpdateApkAvailable(): Boolean {
-        return SuFile("/data/adb/modules/PerfFusion/AZenith.apk").exists()
+        return SuFile("/data/adb/modules/PerfFusion/PerfFusion.apk").exists()
     }
 
     fun isModuleUpdatePendingReboot(): Boolean {

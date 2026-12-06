@@ -109,7 +109,7 @@ data class BgmTrack(
 
         val DEFAULT = BgmTrack(
             id = "default",
-            title = "AZenith Theme",
+            title = "PerfFusion Theme",
             artist = null,
             durationMs = 386855L,
             fileName = "bgm.ogg",

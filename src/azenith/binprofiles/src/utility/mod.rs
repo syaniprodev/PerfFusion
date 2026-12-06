@@ -197,7 +197,7 @@ pub fn restartservice() {
 
     setprop("sys.azenith.state", "stopped");
 
-    if systemv("sh /data/adb/modules/AZenith/service.sh &") != 0 {
+    if systemv("sh /data/adb/modules/PerfFusion/service.sh &") != 0 {
         log_error("daemon", "service restart failed");
     } else {
         log_info("daemon", "services restarted");

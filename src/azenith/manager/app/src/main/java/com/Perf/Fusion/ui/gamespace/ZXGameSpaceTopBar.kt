@@ -1446,7 +1446,7 @@ internal fun ZXGameSpaceSearchPane(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = if (app.isEnabledInConfig) "Tuned by AZenith" else app.packageName,
+                                                text = if (app.isEnabledInConfig) "Tuned by PerfFusion" else app.packageName,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = if (app.isEnabledInConfig) scheme.primary else scheme.onSurfaceVariant,
                                                 maxLines = 1,

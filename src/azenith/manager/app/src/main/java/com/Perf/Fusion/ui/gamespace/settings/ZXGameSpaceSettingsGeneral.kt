@@ -242,7 +242,7 @@ internal fun SettingsGeneralPane(
                 SettingsSwitchCard(
                     icon = Icons.Rounded.AddHome,
                     title = stringResource(R.string.show_icon),
-                    summary = "Show the AZenith launcher icon on the home screen",
+                    summary = "Show the PerfFusion launcher icon on the home screen",
                     checked = isLauncherVisible,
                     onCheckedChange = { isChecked ->
                         isLauncherVisible = isChecked

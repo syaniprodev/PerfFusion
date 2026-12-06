@@ -247,27 +247,27 @@ pub fn printversion() {
 // ---------------------------------------------------------------------------
 pub fn print_help() {
     let ver = crate::module::full_version();
-    println!("AZenith Daemon CLI (by @Zexshia)");
+    println!("PerfFusion Daemon CLI (by @Zexshia)");
     println!("Version: {}", ver);
     println!();
     println!("Usage: sys.azenith-service [options]");
     println!();
     println!("Options:");
-    println!("     -r,    --run              Start AZenith daemon service");
+    println!("     -r,    --run              Start PerfFusion daemon service");
     println!();
-    println!("     -p,    --profile <1|2|3>  Apply AZenith profiles via CLI");
+    println!("     -p,    --profile <1|2|3>  Apply PerfFusion profiles via CLI");
     println!("                               1 : Performance");
     println!("                               2 : Balanced");
     println!("                               3 : Eco Mode");
     println!();
     println!("     -l,    --log <TAG> <LVL> <MSG>");
-    println!("                               Write a log message via AZenith logging service");
+    println!("                               Write a log message via PerfFusion logging service");
     println!("                               LEVELs: 0=DEBUG, 1=INFO, 2=WARN, 3=ERROR, 4=FATAL");
     println!();
     println!("     -vl,   --verboselog <TAG> <LVL> <MSG>");
-    println!("                               Write a verbose log message via AZenith logging service");
+    println!("                               Write a verbose log message via PerfFusion logging service");
     println!();
-    println!("     -actv, --appactivity      Open AZenith App Main Activity");
+    println!("     -actv, --appactivity      Open PerfFusion App Main Activity");
     println!();
     println!("     -cbc,  --checkbypasschg   Check standby charge compatibility");
     println!("     -tb,   --testbypass <NODE> Test specific standby charge node for 10 seconds");
@@ -284,7 +284,7 @@ pub fn print_help() {
     println!("     preload [OPTIONS] <PATHS> Run vmtouch-compatible page-cache preloader");
     println!("                               Use 'sys.azenith-service preload --help' for options");
     println!();
-    println!("     -V,    --version          Show AZenith current version");
+    println!("     -V,    --version          Show PerfFusion current version");
     println!();
     println!("     -h,    --help             Display this help message and exit");
     println!();
@@ -303,7 +303,7 @@ pub fn require_daemon_running() -> bool {
     // i.e. when no daemon holds it (daemon not running). It returns false
     // when the daemon holds the lock (daemon running).
     if check_running_state() {
-        eprintln!("\u{1b}[31mERROR:\u{1b}[0m AZenith daemon is not running.\nRun: sys.azenith-service --run");
+        eprintln!("\u{1b}[31mERROR:\u{1b}[0m PerfFusion daemon is not running.\nRun: sys.azenith-service --run");
         return false;
     }
     true
@@ -347,7 +347,7 @@ pub fn restart_service() -> c_int {
         log_fatal!("restart", "daemonize failed errno={}", std::io::Error::last_os_error());
         return 1;
     }
-    let status = systemv("/data/adb/modules/AZenith/system/bin/sys.azenith-profilesettings restartservice");
+    let status = systemv("/data/adb/modules/PerfFusion/system/bin/sys.azenith-profilesettings restartservice");
     if status != 0 {
         log_error!("restart", "restart command failed exit={status}");
         return status.max(1);

@@ -3,4 +3,4 @@ name=PerfFusion
 version=0.1.0
 versionCode=1
 author=PerfFusion merge (AZenith: ArchHaven/Zexshia; AstralOpt: Zexshia; DexFusion: modulegaming6969fps)
-description=Merged KSU module: AZenith (thermal/profile/manager), AstralOpt (game thread scheduling), DexFusion (dexopt/JIT). Stellar-Tweaks, encore and Uperf-Game-Turbo are not merged; see docs/conflicts.md
+description=Performance module: thermal management, CPU/GPU profiles, game thread scheduling, dexopt/JIT boost, and a manager app. Stellar-Tweaks, encore and Uperf-Game-Turbo are not merged; see docs/conflicts.md

@@ -116,7 +116,7 @@ pub fn main_daemon() -> c_int {
     set("persist.sys.rynx.learning_enabled", "true");
     set("persist.sys.rynx.thermalcore-bigdata.path", "/data/adb/.config/AZenith/debug");
     set("sys.azenith.state", "running");
-    notify("Initializing...", "Starting AZenith service...", false, 0, None);
+    notify("Initializing...", "Starting PerfFusion service...", false, 0, None);
     setspid();
 
     // Migrate legacy persist.sys.azenith* props and files to config.json once,
@@ -231,7 +231,7 @@ pub fn main_daemon() -> c_int {
         if crate::core::java_daemon_died() {
             log_fatal!("daemon", "java companion lock released, stopping daemon");
             recorder.finalize(&mut ctx, crate::recorder::StopReason::DaemonStop);
-            notify("Daemon Error", "Java companion daemon crashed. Stopping AZenith.", false, 0, None);
+            notify("Daemon Error", "Java companion daemon crashed. Stopping PerfFusion.", false, 0, None);
             set("sys.azenith.service", "");
             set("sys.azenith.state", "stopped");
             break;

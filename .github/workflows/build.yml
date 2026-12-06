@@ -77,7 +77,7 @@ jobs:
             echo "::warning::AZENITH_KEYSTORE_B64 is not set; the APK will be debug-signed and updates will not keep app data."
           fi
 
-      - name: Build AZenith.apk
+      - name: Build PerfFusion.apk
         working-directory: src/azenith/manager
         env:
           KS_PWD: ${{ secrets.KS_PWD }}
@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/build/AZenith.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/build/PerfFusion.apk"
 
       - name: Package module zip
         run: |
@@ -98,7 +98,7 @@ jobs:
           cp config/*.json "$STAGE/config/"
           cp META-INF/com/google/android/update-binary META-INF/com/google/android/updater-script "$STAGE/META-INF/com/google/android/"
           cp src/azenith/azenithApplist.json "$STAGE/"
-          cp build/AZenith.apk "$STAGE/"
+          cp build/PerfFusion.apk "$STAGE/"
           cp build/libs/arm64-v8a/* "$STAGE/libs/arm64-v8a/"
           (cd "$STAGE" && zip -r "$GITHUB_WORKSPACE/build/PerfFusion.zip" .)
 
@@ -108,5 +108,5 @@ jobs:
           name: PerfFusion
           path: |
             build/PerfFusion.zip
-            build/AZenith.apk
+            build/PerfFusion.apk
             build/libs/arm64-v8a/*

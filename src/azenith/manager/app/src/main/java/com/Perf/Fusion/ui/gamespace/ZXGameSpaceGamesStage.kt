@@ -1427,7 +1427,7 @@ internal fun EngineBannerBentoCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                ZXGameSpaceDualBadge(left = "AZENITH", right = "M3")
+                ZXGameSpaceDualBadge(left = "PERFFUSION", right = "M3")
             }
         }
     }
@@ -1848,7 +1848,7 @@ internal fun SpotlightBentoCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     ZXGameSpaceDualBadge(
-                        left = "AZENITH",
+                        left = "PERFFUSION",
                         right = stringResource(
                             if (game?.isEnabledInConfig == true) R.string.gamespace_tuned
                             else R.string.gamespace_untuned

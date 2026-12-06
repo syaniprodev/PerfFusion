@@ -520,9 +520,9 @@ fun MainScreen(fromTileType: String? = null) {
                 installingDialog.withInstalling {
                     val result = kotlinx.coroutines.withContext(Dispatchers.IO) {
                         Shell.cmd(
-                            "cp /data/adb/modules/PerfFusion/AZenith.apk /data/local/tmp/AZenith_tmp.apk",
-                            "sleep 5 && pm install -r /data/local/tmp/AZenith_tmp.apk",
-                            "rm -f /data/local/tmp/AZenith_tmp.apk"
+                            "cp /data/adb/modules/PerfFusion/PerfFusion.apk /data/local/tmp/PerfFusion_tmp.apk",
+                            "sleep 5 && pm install -r /data/local/tmp/PerfFusion_tmp.apk",
+                            "rm -f /data/local/tmp/PerfFusion_tmp.apk"
                         ).exec()
                     }
                     if (result.isSuccess) {

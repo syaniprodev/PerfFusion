@@ -19,7 +19,7 @@ this repository has been flashed or tested on a device.
 | `sys.azenith-profilesettings` | `src/azenith/binprofiles` | `cargo ndk -t arm64-v8a build --release` |
 | `sys.azenith-rianixiathermalcore` | `src/azenith/thermalcore` | `cargo ndk -t arm64-v8a build --release --bin rianixia-thermalcore` |
 | `sys.azenith-appmonitoring` | `src/azenith/sysdaemon` | `cargo ndk -t arm64-v8a build --release` |
-| `AZenith.apk` | `src/azenith/manager` | `./gradlew assembleRelease` (or `compile_apk` from the AZenith tree) |
+| `PerfFusion.apk` | `src/azenith/manager` | `./gradlew assembleRelease` |
 
 Crates are not vendored; the build needs network access to crates.io.
 
@@ -71,7 +71,7 @@ bin/dexfusion.sh
 config/...
 META-INF/com/google/android/update-binary
 META-INF/com/google/android/updater-script
-AZenith.apk
+PerfFusion.apk
 azenithApplist.json
 libs/arm64-v8a/AstralOpt
 libs/arm64-v8a/sys.azenith-service
@@ -85,4 +85,4 @@ libs/arm64-v8a/sys.azenith-appmonitoring
 - Shell syntax (no `sh`/`shellcheck` in this workspace).
 - Device boot, daemon interaction, sysfs writes.
 - Governor/thermal arbitration at runtime.
-- The AZenith APK build, including the minified release variant (R8 rules).
+- The manager APK build, including the minified release variant (R8 rules).

@@ -25,7 +25,7 @@ pub const MAX_LINE: usize = 512;
 pub const MAX_PACKAGE: usize = 128;
 pub const MAX_GAME_PIDS: usize = 8;
 
-pub const NOTIFY_TITLE: &str = "AZenith";
+pub const NOTIFY_TITLE: &str = "PerfFusion";
 pub const LOG_TAG: &str = "AZenith";
 pub const LOG_TAG_PROFILE: &str = "AZenith_Profiles";
 
@@ -45,9 +45,9 @@ pub const GAMELIST: &str = "/data/adb/.config/AZenith/gamelist/azenithApplist.js
 pub const GAMELIST_APP: &str = "/data/data/com.Perf.Fusion/API/azenithApplist.json";
 pub const DAEMON_MODES: &str = "/data/adb/.config/AZenith/API/current_modes";
 pub const DAEMON_MODES_APP: &str = "/data/data/com.Perf.Fusion/API/current_modes";
-pub const MODULE_PROP: &str = "/data/adb/modules/AZenith/module.prop";
-pub const MODULE_UPDATE: &str = "/data/adb/modules/AZenith/update";
-pub const MODULE_REMOVE: &str = "/data/adb/modules/AZenith/remove";
+pub const MODULE_PROP: &str = "/data/adb/modules/PerfFusion/module.prop";
+pub const MODULE_UPDATE: &str = "/data/adb/modules/PerfFusion/update";
+pub const MODULE_REMOVE: &str = "/data/adb/modules/PerfFusion/remove";
 pub const BYPASSCHG_CONFIG: &str = "/data/adb/.config/AZenith/bypasschgconfig";
 pub const APP_MONITOR_FILE: &str = "/data/adb/.config/AZenith/app_status";
 pub const DAEMON_STATE_FILE: &str = "/data/adb/.config/AZenith/daemon_state";

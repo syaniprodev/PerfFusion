@@ -193,7 +193,7 @@ internal val SETTINGS_SEARCH_ITEMS = listOf(
     ),
     SettingsSearchItem(
         titleRes = R.string.show_icon,
-        summaryText = "Show the AZenith launcher icon on the home screen",
+        summaryText = "Show the PerfFusion launcher icon on the home screen",
         tab = SettingsSidebarTab.General,
         icon = Icons.Rounded.AddHome
     ),

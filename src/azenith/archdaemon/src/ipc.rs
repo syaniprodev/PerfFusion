@@ -107,7 +107,7 @@ pub fn setup_inotify_watchers() -> i32 {
     let targets: &[(&str, u32)] = &[
         ("/data/adb/.config/AZenith/", IN_MODIFY | IN_CREATE | IN_MOVED_TO),
         ("/data/adb/.config/AZenith/gamelist/", IN_MODIFY | IN_CLOSE_WRITE | IN_MOVED_TO | IN_CREATE),
-        ("/data/adb/modules/AZenith/", IN_MODIFY | IN_CREATE | IN_MOVED_TO | IN_DELETE),
+        ("/data/adb/modules/PerfFusion/", IN_MODIFY | IN_CREATE | IN_MOVED_TO | IN_DELETE),
     ];
 
     for (path, mask) in targets {

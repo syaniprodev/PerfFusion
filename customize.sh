@@ -10,9 +10,9 @@ ASTRAL_CONFIG="/data/adb/.config/AstralOpt"
 HM_DIR="/data/adb/hybrid-mount"
 HM_CONFIG="$HM_DIR/config.toml"
 API_LEVEL=$(getprop ro.build.version.sdk)
-readonly APK_COMP="$MODPATH/AZenith.apk"
+readonly APK_COMP="$MODPATH/PerfFusion.apk"
 readonly TMP_DIR="/data/local/tmp"
-readonly TMP_APK="$TMP_DIR/AZenith_install.apk"
+readonly TMP_APK="$TMP_DIR/PerfFusion_install.apk"
 readonly APP_PKG="com.Perf.Fusion"
 
 _prepare_apk() {
@@ -70,7 +70,7 @@ install_manager() {
 abort_api() {
   echo ""
   echo "! Installation Aborted"
-  echo "! AZenith requires Android 10 (API 29) or newer."
+  echo "! PerfFusion requires Android 10 (API 29) or newer."
   abort "! Your device is currently running API $API_LEVEL."
 }
 
@@ -95,7 +95,7 @@ abort_arch() {
 echo ""
 echo "              PerfFusion              "
 echo ""
-echo "- Installing PerfFusion (AZenith + AstralOpt + DexFusion)..."
+echo "- Installing PerfFusion..."
 
 [ "$API_LEVEL" -lt 29 ] && abort_api
 
@@ -177,10 +177,10 @@ if [ "$KSU" = "true" ] || [ "$APATCH" = "true" ]; then
 	done
 fi
 
-extract "$ZIPFILE" 'AZenith.apk' "$MODPATH"
+extract "$ZIPFILE" 'PerfFusion.apk' "$MODPATH"
 
 if _prepare_apk; then
-    install_manager "$TMP_APK" "AZenith Manager"
+    install_manager "$TMP_APK" "PerfFusion Manager"
     _cleanup_apk
 fi
 

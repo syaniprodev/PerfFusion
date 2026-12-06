@@ -35,13 +35,13 @@ suspend fun dumpDiagnosticLogs(context: Context, saveToDownloads: Boolean): File
     // Bersihkan file log lama di cache
     val cacheDir = context.cacheDir
     cacheDir.listFiles()?.forEach { file ->
-        if (file.name.startsWith("AZenith_Logs_") && file.name.endsWith(".tar.gz")) {
+        if (file.name.startsWith("PerfFusion_Logs_") && file.name.endsWith(".tar.gz")) {
             file.delete()
         }
     }
 
     val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-    val fileName = "AZenith_Logs_$timeStamp.tar.gz"
+    val fileName = "PerfFusion_Logs_$timeStamp.tar.gz"
     val appUid = context.applicationInfo.uid
 
     // UBAH: Gunakan /storage/emulated/0 agar lewat FUSE Android (Otomatis ngatur permission)
@@ -66,12 +66,12 @@ suspend fun dumpDiagnosticLogs(context: Context, saveToDownloads: Boolean): File
         rm -rf ${d}TMP_DIR
         
         # PERBAIKAN: Bikin sub-folder nya sekalian
-        mkdir -p ${d}TMP_DIR/AZenithConfig
+        mkdir -p ${d}TMP_DIR/PerfFusionConfig
         mkdir -p ${d}TMP_DIR/log
         
-        cp -r /data/adb/.config/AZenith/* ${d}TMP_DIR/AZenithConfig/ 2>/dev/null
+        cp -r /data/adb/.config/AZenith/* ${d}TMP_DIR/PerfFusionConfig/ 2>/dev/null
         
-        INFO_FILE="${d}TMP_DIR/log/AZenith.log"
+        INFO_FILE="${d}TMP_DIR/log/PerfFusion.log"
         
         MODULE_VER=${d}(grep '^version=' /data/adb/modules/PerfFusion/module.prop 2>/dev/null | cut -d= -f2)
         [ -z "${d}MODULE_VER" ] && MODULE_VER="Unknown"
@@ -83,7 +83,7 @@ suspend fun dumpDiagnosticLogs(context: Context, saveToDownloads: Boolean): File
         SELINUX_STATUS=${d}(getenforce 2>/dev/null)
         
         echo "################################################################" > "${d}INFO_FILE"
-        echo "                       AZenith Diagnostics                      " >> "${d}INFO_FILE"
+        echo "                      PerfFusion Diagnostics                      " >> "${d}INFO_FILE"
         echo "################################################################" >> "${d}INFO_FILE"
         echo "" >> "${d}INFO_FILE"
         echo "  [Device Information]" >> "${d}INFO_FILE"
@@ -94,7 +94,7 @@ suspend fun dumpDiagnosticLogs(context: Context, saveToDownloads: Boolean): File
         echo "    SELinux Status: ${d}SELINUX_STATUS" >> "${d}INFO_FILE"
         echo "    Fingerprint   : ${d}FINGERPRINT" >> "${d}INFO_FILE"
         echo "" >> "${d}INFO_FILE"
-        echo "  [AZenith]" >> "${d}INFO_FILE"
+        echo "  [PerfFusion]" >> "${d}INFO_FILE"
         echo "    App Version   : $appVersion" >> "${d}INFO_FILE"
         echo "    Module Version: ${d}MODULE_VER" >> "${d}INFO_FILE"
         echo "" >> "${d}INFO_FILE"
@@ -102,7 +102,7 @@ suspend fun dumpDiagnosticLogs(context: Context, saveToDownloads: Boolean): File
         echo "" >> "${d}INFO_FILE"
         
         if [ -f "/data/adb/.config/AZenith/debug/AZenith.log" ]; then
-            echo "--- START OF AZENITH SERVICE ---" >> "${d}INFO_FILE"
+            echo "--- START OF PERFFUSION SERVICE ---" >> "${d}INFO_FILE"
             cat /data/adb/.config/AZenith/debug/AZenith.log >> "${d}INFO_FILE"
         fi
 
