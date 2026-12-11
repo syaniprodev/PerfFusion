@@ -88,6 +88,13 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/build/PerfFusion.apk"
 
+      - name: Verify APK signature and certificate
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs build/PerfFusion.apk
+
       - name: Package module zip
         run: |
           set -euo pipefail

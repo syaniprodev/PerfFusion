@@ -93,7 +93,7 @@
     <string name="disable_logging">Nonaktifkan log sistem</string>
     <string name="disable_logging_desc">Nonaktifkan layanan log sistem, kurangi penggunaan sumber daya latar belakang</string>
     <string name="disable_thermals">Nonaktifkan kontrol suhu</string>
-    <string name="disable_thermals_desc">Hentikan layanan kontrol suhu</string>
+    <string name="disable_thermals_desc">Nonaktifkan kontrol suhu yang didukung; matikan opsi ini untuk memulihkan nilai yang diubah PerfFusion</string>
     <string name="disable_trace">Nonaktifkan pelacakan</string>
     <string name="disable_trace_desc">Nonaktifkan pelacakan kernel dan kerangka Android</string>
     <string name="disabled">Dinonaktifkan</string>

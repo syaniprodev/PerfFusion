@@ -43,6 +43,17 @@ fn main() {
                 prefs::prefsettings();
                 let _ = Command::new("sync").status();
             }
+            "applythermal" => {
+                if let Err(err) = prefs::apply_thermal_setting() {
+                    eprintln!("thermal toggle incomplete: {err}");
+                    std::process::exit(1);
+                }
+            }
+            "restorethermal" => {
+                if !prefs::restore_thermal_for_uninstall() {
+                    std::process::exit(1);
+                }
+            }
             // Merged from binutils.
             "setsgov" => if args.len() > 2 { utility::setsgov(&args[2]) },
             "setsIO" => if args.len() > 2 { utility::sets_io(&args[2]) },

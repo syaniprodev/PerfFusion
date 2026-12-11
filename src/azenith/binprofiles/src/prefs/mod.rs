@@ -15,6 +15,9 @@
 //
 
 use crate::utils::{cfg, log_debug, log_info as bp_log_info, write_unlock_core};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::Write;
 use std::process::{Command, Stdio};
 use std::thread;
 
@@ -32,16 +35,6 @@ fn resetprop(key: &str, val: &str) {
 /// Thin adapter over the profiler's sysfs writer.
 fn write_val(value: &str, path: &str, lock: bool) {
     write_unlock_core(value, path, lock);
-}
-
-fn chmod_glob(pattern: &str, mode: u32) {
-    if let Ok(paths) = glob::glob(pattern) {
-        for path in paths.flatten() {
-            if let Some(p) = path.to_str() {
-                crate::utils::chmod(p, mode);
-            }
-        }
-    }
 }
 
 fn cmd_split(parts: &[&str]) {
@@ -552,171 +545,202 @@ fn apply_surfaceflinger() {
     resetprop("debug.hwui.level", "0");
 }
 
-fn find_thermal_init_services() -> Vec<String> {
-    let mut services = Vec::new();
-    for dir in ["/system/etc/init", "/vendor/etc/init", "/odm/etc/init"] {
-        if let Ok(read_dir) = std::fs::read_dir(dir) {
-            for entry in read_dir.flatten() {
-                if let Ok(content) = std::fs::read_to_string(entry.path()) {
-                    for line in content.lines() {
-                        let trimmed = line.trim_start();
-                        if trimmed.starts_with("service") && line.contains("thermal") {
-                            if let Some(name) = trimmed.split_whitespace().nth(1) {
-                                services.push(name.to_string());
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    services
+fn thermal_ledger_path() -> std::path::PathBuf {
+    std::env::var_os("AZENITH_CONFIG_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from("/data/adb/.config/AZenith"))
+        .join("thermal.ledger")
+}
+type ThermalLedger = BTreeMap<String, (String, String)>;
+
+fn thermal_path_allowed(path: &str) -> bool {
+    let Some(rest) = path.strip_prefix("/sys/class/thermal/") else { return false };
+    let Some((zone, attribute)) = rest.split_once('/') else { return false };
+    zone.strip_prefix("thermal_zone")
+        .is_some_and(|index| !index.is_empty() && index.bytes().all(|byte| byte.is_ascii_digit()))
+        && matches!(attribute, "mode" | "policy")
 }
 
-fn thermal_prop_matches(key: &str) -> bool {
-    key.contains("init.svc.thermal")
-        || key.contains("thermal-cutoff")
-        || (key.contains("ro.vendor.") && key.contains("thermal"))
-        || key.contains("debug.thermal")
-        || (key.contains("debug_pid") && key.contains("thermal"))
-        || (key.contains("boottime") && key.contains("thermal"))
-        || (key.contains("thermal") && key.contains("running"))
+fn load_thermal_ledger(path: &std::path::Path) -> Result<ThermalLedger, String> {
+    let content = match fs::read_to_string(path) {
+        Ok(content) => content,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
+        Err(err) => return Err(format!("read ledger: {err}")),
+    };
+    let mut entries = BTreeMap::new();
+    for line in content.lines().filter(|line| !line.is_empty()) {
+        let mut fields = line.splitn(3, '|');
+        let path = fields.next().unwrap_or_default();
+        let original = fields.next().unwrap_or_default();
+        let Some(applied) = fields.next() else {
+            return Err("invalid thermal ledger entry".to_string());
+        };
+        if !thermal_path_allowed(path)
+            || original.contains('|')
+            || applied.contains('|')
+            || applied.is_empty()
+            || original.chars().any(|ch| ch == '\n' || ch == '\r')
+            || applied.chars().any(|ch| ch == '\n' || ch == '\r')
+        {
+            return Err("invalid thermal ledger entry".to_string());
+        }
+        entries.insert(path.to_string(), (original.to_string(), applied.to_string()));
+    }
+    Ok(entries)
 }
 
-fn apply_disable_thermal() {
-    log_info("Disabling Thermal Engine");
-
-    let _ = Command::new("pkill")
-        .args(["-9", "-f", "thermald|thermal-engine|mtk_thermal|mi_thermald"])
-        .status();
-
-    let _ = Command::new("stop")
-        .arg("vendor.thermal-hal-2-0.mtk")
-        .status();
-
-    for svc in find_thermal_init_services() {
-        let _ = Command::new("stop").arg(&svc).status();
+fn persist_thermal_ledger(path: &std::path::Path, entries: &ThermalLedger) -> Result<(), String> {
+    if entries.is_empty() {
+        return match fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(err) => Err(format!("remove ledger: {err}")),
+        };
     }
-
-    // Prohibit Xiaomi mi_thermald from capping CPU frequencies via thermal_message
-    let cpu_limits = "/sys/devices/virtual/thermal/thermal_message/cpu_limits";
-    if std::path::Path::new(cpu_limits).exists() {
-        if let Ok(paths) = glob::glob("/sys/devices/system/cpu/cpu[0-9]*") {
-            for path in paths.flatten() {
-                if let Some(cpu_name) = path.file_name().and_then(|n| n.to_str()) {
-                    let max_path = path.join("cpufreq/cpuinfo_max_freq");
-                    if let Ok(raw) = std::fs::read_to_string(&max_path) {
-                        if let Ok(freq) = raw.trim().parse::<u64>() {
-                            if freq > 0 {
-                                write_val(&format!("{} {}", cpu_name, freq), cpu_limits, true);
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    let parent = path.parent().ok_or_else(|| "ledger has no parent directory".to_string())?;
+    fs::create_dir_all(parent).map_err(|err| format!("create ledger directory: {err}"))?;
+    let tmp = path.with_extension(format!("ledger.tmp.{}", std::process::id()));
+    let mut file = fs::File::create(&tmp).map_err(|err| format!("create ledger temp: {err}"))?;
+    for (node, (original, applied)) in entries {
+        writeln!(file, "{node}|{original}|{applied}")
+            .map_err(|err| format!("write ledger: {err}"))?;
     }
+    file.sync_all().map_err(|err| format!("sync ledger: {err}"))?;
+    fs::rename(&tmp, path).map_err(|err| format!("replace ledger: {err}"))
+}
 
-    if let Ok(output) = Command::new("getprop").output() {
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        for line in stdout.lines() {
-            if let Some(key) = bracket_key(line) {
-                if thermal_prop_matches(&key) {
-                    resetprop(&key, "suspended");
-                }
-            }
-        }
+fn thermal_restore_action(original: &str, applied: &str, current: &str) -> ThermalRestoreAction {
+    if current == original {
+        ThermalRestoreAction::Drop
+    } else if current == applied {
+        ThermalRestoreAction::Restore
+    } else {
+        ThermalRestoreAction::KeepConflict
     }
+}
 
-    if let Ok(paths) = glob::glob("/sys/class/thermal/thermal_zone*/mode") {
+fn thermal_nodes() -> Result<BTreeSet<String>, String> {
+    let mut nodes = BTreeSet::new();
+    for pattern in [
+        "/sys/class/thermal/thermal_zone*/mode",
+        "/sys/class/thermal/thermal_zone*/policy",
+    ] {
+        let paths = glob::glob(pattern).map_err(|err| format!("invalid node pattern: {err}"))?;
         for path in paths.flatten() {
-            if let Some(p_str) = path.to_str() {
-                write_val("disabled", p_str, false);
+            if let Some(node) = path.to_str().filter(|node| thermal_path_allowed(node)) {
+                nodes.insert(node.to_string());
             }
         }
     }
-
-    if let Ok(paths) = glob::glob("/sys/class/thermal/thermal_zone*/policy") {
-        for path in paths.flatten() {
-            if let Some(p_str) = path.to_str() {
-                write_val("userspace", p_str, false);
-            }
-        }
-    }
-
-    chmod_glob("/sys/devices/virtual/thermal/thermal_zone*/temp", 0o000);
-    chmod_glob("/sys/devices/virtual/thermal/thermal_zone*/trip_point_*", 0o000);
-
-    // Qualcomm / Snapdragon msm_thermal & KGSL thermal throttling
-    write_val("0", "/sys/module/msm_thermal/core_control/enabled", true);
-    write_val("N", "/sys/module/msm_thermal/parameters/enabled", true);
-    write_val("0", "/sys/class/kgsl/kgsl-3d0/thermal_pwrlevel", true);
-    write_val("0", "/sys/class/kgsl/kgsl-3d0/throttling", true);
-
-    if let Ok(content) = std::fs::read_to_string("/proc/ppm/policy_status") {
-        for line in content.lines() {
-            if line.contains("FORCE_LIMIT") || line.contains("PWR_THRO") || line.contains("THERMAL") {
-                if let Some(idx) = bracket_key(line) {
-                    write_val(&format!("{} 0", idx), "/proc/ppm/policy_status", true);
-                }
-            }
-        }
-    }
-
-    // MediaTek GPU thermal limit tables (gpufreqv2 & legacy gpufreq)
-    let gpufreqv2_limit = "/proc/gpufreqv2/limit_table";
-    if std::path::Path::new(gpufreqv2_limit).exists() {
-        for i in 0..=10 {
-            write_val(&format!("{} 0 0", i), gpufreqv2_limit, true);
-        }
-        write_val("1 1 1", gpufreqv2_limit, true);
-        write_val("3 1 1", gpufreqv2_limit, true);
-    }
-
-    let gpufreq_limit_table = "/proc/gpufreq/gpufreq_limit_table";
-    if std::path::Path::new(gpufreq_limit_table).exists() {
-        for i in 0..=8 {
-            write_val(&format!("{} 0 0", i), gpufreq_limit_table, true);
-        }
-        write_val("1 1 1", gpufreq_limit_table, true);
-    }
-
-    let gpu_limit = "/proc/gpufreq/gpufreq_power_limited";
-    if std::path::Path::new(gpu_limit).exists() {
-        for key in [
-            "ignore_batt_oc",
-            "ignore_batt_percent",
-            "ignore_low_batt",
-            "ignore_thermal_protect",
-            "ignore_pbm_limited",
-        ] {
-            write_val(&format!("{} 1", key), gpu_limit, true);
-        }
-    }
-
-    // MediaTek FPSGO thermal, EARA thermal & WMT TX throttling
-    write_val("0", "/sys/kernel/fpsgo/fbt/thrm_enable", true);
-    write_val("300000", "/sys/kernel/fpsgo/fbt/thrm_temp_th", true);
-    write_val("-1", "/sys/kernel/fpsgo/fbt/thrm_limit_cpu", true);
-    write_val("-1", "/sys/kernel/fpsgo/fbt/thrm_sub_cpu", true);
-    write_val("0", "/sys/kernel/eara_thermal/enable", true);
-    write_val("0", "/proc/wmt_tm/tx_thro", true);
-    write_val("-1", "/proc/wmt_tm/tx_thro_limit", true);
-
-    let _ = Command::new("cmd")
-        .args(["thermalservice", "override-status", "0"])
-        .status();
-
-    write_val("stop 1", "/proc/mtk_batoc_throttling/battery_oc_protect_stop", true);
-
-    log_verbose("Thermal is disabled");
+    Ok(nodes)
 }
 
-fn bracket_key(line: &str) -> Option<String> {
-    let start = line.find('[')?;
-    let rest = &line[start + 1..];
-    let end = rest.find(']')?;
-    Some(rest[..end].to_string())
+#[derive(Debug, PartialEq)]
+enum ThermalRestoreAction {
+    Drop,
+    Restore,
+    KeepConflict,
+}
+
+fn write_thermal_node(path: &str, value: &str) -> Result<(), String> {
+    fs::write(path, format!("{value}\n")).map_err(|err| format!("write {path}: {err}"))?;
+    let actual = fs::read_to_string(path).map_err(|err| format!("read back {path}: {err}"))?;
+    if actual.trim() != value {
+        return Err(format!("readback mismatch for {path}"));
+    }
+    Ok(())
+}
+
+fn restore_thermal(ledger_path: &std::path::Path) -> Result<(), String> {
+    let entries = load_thermal_ledger(ledger_path)?;
+    if entries.is_empty() {
+        persist_thermal_ledger(ledger_path, &entries)?;
+        log_info("Thermal ledger absent or empty; no nodes restored");
+        return Ok(());
+    }
+    let available_nodes = thermal_nodes()?;
+    let mut remaining = BTreeMap::new();
+    for (path, (original, applied)) in entries {
+        if !available_nodes.contains(&path) {
+            log_info(&format!("Thermal restore skipped path={path} reason=node_not_enumerated"));
+            remaining.insert(path, (original, applied));
+            continue;
+        }
+        let current = match fs::read_to_string(&path) {
+            Ok(value) => value.trim().to_string(),
+            Err(err) => {
+                log_info(&format!("Thermal restore skipped path={path} reason={err}"));
+                remaining.insert(path, (original, applied));
+                continue;
+            }
+        };
+        match thermal_restore_action(&original, &applied, &current) {
+            ThermalRestoreAction::Drop => {}
+            ThermalRestoreAction::Restore => {
+                if let Err(err) = write_thermal_node(&path, &original) {
+                    log_info(&format!("Thermal restore failed: {err}"));
+                    remaining.insert(path, (original, applied));
+                }
+            }
+            ThermalRestoreAction::KeepConflict => {
+                log_info(&format!("Thermal restore conflict path={path}; left unchanged"));
+                remaining.insert(path, (original, applied));
+            }
+        }
+    }
+    persist_thermal_ledger(ledger_path, &remaining)
+}
+
+// Only scalar thermal-zone nodes are toggled; process/service and /proc effects lack safe readback.
+fn apply_disable_thermal() -> Result<(), String> {
+    let ledger_path = thermal_ledger_path();
+    let mut entries = load_thermal_ledger(&ledger_path)?;
+    let nodes = thermal_nodes()?;
+    for node in nodes.keys() {
+        let desired = if node.ends_with("/mode") { "disabled" } else { "user_space" };
+        let current = match fs::read_to_string(node) {
+            Ok(value) => value.trim().to_string(),
+            Err(_) => continue,
+        };
+        if let Some((original, applied)) = entries.get(node) {
+            if current == *applied { continue; }
+            if current != *original {
+                log_info(&format!("Thermal apply conflict path={node}; left unchanged"));
+                continue;
+            }
+            if let Err(err) = write_thermal_node(node, desired) {
+                log_info(&format!("Thermal apply failed: {err}"));
+            }
+            continue;
+        }
+        if current == desired { continue; }
+        entries.insert(node.to_string(), (current, desired.to_string()));
+        persist_thermal_ledger(&ledger_path, &entries)?;
+        if let Err(err) = write_thermal_node(node, desired) {
+            log_info(&format!("Thermal apply failed: {err}"));
+        }
+    }
+    log_verbose("Thermal reversible nodes applied; thermalcore remains running");
+    Ok(())
+}
+
+pub fn apply_thermal_setting() -> Result<(), String> {
+    if cfg().disable_thermal {
+        apply_disable_thermal()
+    } else {
+        restore_thermal(&thermal_ledger_path())
+    }
+}
+
+pub fn restore_thermal_for_uninstall() -> bool {
+    let ledger_path = thermal_ledger_path();
+    match restore_thermal(&ledger_path) {
+        Ok(()) => !ledger_path.exists(),
+        Err(err) => {
+            log_info(&format!("Thermal restore incomplete: {err}"));
+            false
+        }
+    }
 }
 
 fn truncate_tracing_files(dir: &std::path::Path) {
@@ -797,8 +821,8 @@ pub fn prefsettings() -> bool {
         apply_surfaceflinger();
     }
 
-    if c.disable_thermal {
-        apply_disable_thermal();
+    if let Err(err) = apply_thermal_setting() {
+        log_info(&format!("Thermal toggle incomplete: {err}"));
     }
 
     if c.disable_trace {
@@ -808,4 +832,30 @@ pub fn prefsettings() -> bool {
     apply_logd(c.kill_logd);
 
     true
+}
+
+#[cfg(test)]
+mod thermal_ledger_tests {
+    use super::{ThermalRestoreAction, load_thermal_ledger, persist_thermal_ledger, thermal_path_allowed, thermal_restore_action};
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn ledger_round_trip_and_restore_decisions() {
+        let path = std::env::temp_dir().join(format!("perffusion-thermal-{}.ledger", std::process::id()));
+        let mut entries = BTreeMap::new();
+        entries.insert("/sys/class/thermal/thermal_zone0/mode".to_string(), ("enabled".to_string(), "disabled".to_string()));
+        persist_thermal_ledger(&path, &entries).unwrap();
+        assert_eq!(load_thermal_ledger(&path).unwrap(), entries);
+        assert_eq!(thermal_restore_action("enabled", "disabled", "enabled"), ThermalRestoreAction::Drop);
+        assert_eq!(thermal_restore_action("enabled", "disabled", "disabled"), ThermalRestoreAction::Restore);
+        assert_eq!(thermal_restore_action("enabled", "disabled", "auto"), ThermalRestoreAction::KeepConflict);
+        assert!(thermal_path_allowed("/sys/class/thermal/thermal_zone0/mode"));
+        assert!(!thermal_path_allowed("/proc/ppm/policy_status"));
+        assert!(!thermal_path_allowed("/sys/class/thermal/thermal_zone0/mode/../../mode"));
+        assert_eq!(thermal_restore_action("step_wise", "user_space", "user_space"), ThermalRestoreAction::Restore);
+        persist_thermal_ledger(&path, &entries).unwrap();
+        std::fs::write(&path, "/proc/ppm/policy_status|0|1\n").unwrap();
+        assert!(load_thermal_ledger(&path).is_err());
+        std::fs::remove_file(path).unwrap();
+    }
 }

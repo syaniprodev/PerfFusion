@@ -5,8 +5,19 @@
 #
 
 MODDIR="/data/adb/modules/PerfFusion"
+CONFIG_DIR="/data/adb/.config/AZenith"
 
 cleanup_modules() {
+    if [ -x "$MODDIR/system/bin/sys.azenith-profilesettings" ]; then
+        "$MODDIR/system/bin/sys.azenith-profilesettings" restorethermal || {
+            log -t PerfFusion "thermal restore incomplete; preserving config and cleanup script"
+            return 1
+        }
+    elif [ -f "$CONFIG_DIR/thermal.ledger" ]; then
+        log -t PerfFusion "thermal restore binary unavailable; preserving config and cleanup script"
+        return 1
+    fi
+
     resetprop | awk -F'[][]' '/persist\.sys\.azenith/ {print $2}' | while read -r prop; do
         resetprop -p --delete "$prop"
     done
@@ -23,10 +34,10 @@ cleanup_modules() {
     pm uninstall com.Perf.Fusion >/dev/null 2>&1
 
     rm -rf \
-        "/data/adb/.config/AZenith" \
         "/data/adb/.config/AstralOpt" \
         "/data/AZenith" \
         "/data/data/com.Perf.Fusion"
+    rmdir "$CONFIG_DIR" 2>/dev/null
 
     for dir in "/data/adb/ap/bin" "/data/adb/ksu/bin"; do
         [ -d "$dir" ] || continue
@@ -40,6 +51,7 @@ if [ -f "$MODDIR/disable" ]; then
     cat "$MODDIR/module.prop.orig" > "$MODDIR/module.prop"
     rm -f /data/adb/service.d/.perffusion_cleanup.sh
 elif [ ! -d "$MODDIR" ]; then
-    cleanup_modules
-    rm -f /data/adb/service.d/.perffusion_cleanup.sh
+    if cleanup_modules; then
+        rm -f /data/adb/service.d/.perffusion_cleanup.sh
+    fi
 fi

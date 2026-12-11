@@ -75,6 +75,21 @@ detect_device() {
         echo "SOC_CONFIDENCE=$_confidence"
         echo "SOC_EVIDENCE=platform=$_platform manufacturer=$_manufacturer compatible=$_compat"
     } > "$MODDIR/device.env"
+
+    case "$_family" in
+        mediatek) _soc_type=1 ;;
+        qualcomm) _soc_type=2 ;;
+        samsung_exynos) _soc_type=3 ;;
+        unisoc) _soc_type=4 ;;
+        google_tensor) _soc_type=5 ;;
+        *) _soc_type=0 ;;
+    esac
+    if [ -x "$MODDIR/system/bin/sys.azenith-service" ]; then
+        "$MODDIR/system/bin/sys.azenith-service" --config-set soc_type "$_soc_type" \
+            || log -t PerfFusion "failed to save detected soc_type=$_soc_type; vendor profile selection may be stale"
+    else
+        log -t PerfFusion "service binary unavailable; detected soc_type not saved"
+    fi
 }
 detect_device
 

@@ -34,6 +34,11 @@ the same signing key. CI reads it from GitHub Actions secrets:
 | `KS_PWD` | keystore and key password |
 | `KS_ALIAS` | key alias |
 
+The CI workflow runs `apksigner verify --verbose --print-certs` on each release
+APK and records the certificate digest in the build log. Secret values are not
+readable through the repository's Actions API, so secret presence must be
+verified by the workflow warning and the signing-certificate output.
+
 Create it once and back up both the keystore and the password (losing them means
 users must uninstall the manager):
 

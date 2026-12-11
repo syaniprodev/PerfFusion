@@ -1,7 +1,7 @@
 # PerfFusion - Progress Log
 
 Aturan dari user: setiap kali bekerja, pelihara daftar **sudah / belum / ditanyakan / proses** di file ini.
-Terakhir diperbarui: 2026-12-06
+Terakhir diperbarui: 2026-12-11
 
 ## Ditanyakan
 
@@ -17,6 +17,8 @@ Terakhir diperbarui: 2026-12-06
 | 8 | Stellar sudah ada kodenya, ulangi merge - apa perannya? | Ditolak - C-STELLAR-01..05 tidak dipakai (2026-12-06) |
 | 9 | Kenapa webroot Stellar-Tweaks tidak bisa dibaca? | Setelah folder diganti nama menjadi `Stellar v22.0`, semua akses (shell dan tool file) berhasil. Sebelumnya setiap proses shell yang menyentuh subfolder lama menggantung. |
 | 10 | C-DAEMON-01: aktifkan thread RT AstralOpt? | Ya - thread RT (`SCHED_RR`, prioritas 1, `rt=1`) diaktifkan (2026-12-06) |
+| 11 | Di mana marker "off" DexFusion disimpan agar tahan update modul? | Opsi A (2026-12-09): `/data/adb/.config/AZenith/dexfusion_off` - di luar folder modul, `off` menulis marker, `on` menghapusnya, `service.sh` membacanya saat boot |
+| 12 | Apa yang terjadi pada thermal saat toggle OFF? | Restore dari ledger (2026-12-09): thermalcore tetap berjalan, nilai asli dipulihkan hanya jika nilai sekarang masih sama dengan yang diterapkan (pola `bin/dexfusion.sh`); bukan mematikan thermalcore |
 
 ## Sudah
 
@@ -60,15 +62,27 @@ Terakhir diperbarui: 2026-12-06
 - Rebrand tampilan ke PerfFusion (2026-12-06): semua nama yang terlihat user diganti `AZenith` -> `PerfFusion` di 85 `res/values*/strings.xml` (2210 kemunculan, termasuk `app_name`/judul APK), judul notifikasi dan teks notifikasi daemon (`NOTIFY_TITLE`, pesan start/error/preload), deskripsi modul yang ditulis daemon saat runtime (`util.rs`), teks CLI (`cli.rs`, `bypass.rs`), nama file log dan backup, serta `AZenith.apk` -> `PerfFusion.apk` (`.github/workflows/build.yml`, `customize.sh`, `action.sh`, `MainActivity.kt`, `RootUtil.kt`, `docs/BUILD.md`). `module.prop` deskripsi ditulis ulang tanpa menyebut modul sumber; kredit sumber tetap di `author`. TIDAK diganti: package `com.Perf.Fusion` (sudah dari sesi sebelumnya), path config `/data/adb/.config/AZenith`, property `sys.azenith.*`, nama binary `sys.azenith-*`, log tag, nama class/composable, dan URL GitHub upstream. Verifikasi statis: 85/85 `strings.xml` valid dan tidak ada nama resource yang berubah, suite mock 122 check lulus, supervisor 13 assert lulus (`dash`); APK belum di-build (Gradle/JDK tidak tersedia).
 - Perbaikan identitas/path daemon setelah rename (2026-12-06): `archdaemon` `core.rs` (`MODULE_PROP`/`MODULE_UPDATE`/`MODULE_REMOVE`), `ipc.rs` (watch inotify), `cli.rs` (restart service) dan `binprofiles` `utility/mod.rs` (restart `service.sh`) kini menunjuk `/data/adb/modules/PerfFusion`; `is_kanged` memeriksa `name=PerfFusion` dan `author=PerfFusion`; `FULL_VERSION` disamakan dengan `module.prop` (`0.1.0`) karena tidak ada lagi langkah CI yang menulis ulang `version.rs`. Tanpa ini `is_kanged`/`check_module_version` menghentikan daemon saat startup. Verifikasi: grep tidak menemukan sisa `/data/adb/modules/AZenith` di sumber aktif (hanya salinan provenance `src/azenith/mainfiles` dan README upstream), suite mock 122 check lulus, supervisor 13 assert lulus. Build Rust belum dijalankan (tidak ada toolchain di mesin ini).
 - Push rename dan build CI (2026-12-06): commit `d3ad4fe` "Rebrand manager and module UI to PerfFusion" di-push ke `main`; run [47683200017](https://github.com/syaniprodev/PerfFusion/actions/runs/47683200017) (#6) sukses dalam ~8m40s - semua step lulus, termasuk Build Rust binaries, Build PerfFusion.apk (assembleRelease + R8) dan Package module zip. Artifact `PerfFusion` 19.572.835 B (~18,7 MB), `sha256:74baad02...39ab1b0` (sebelumnya 62.035.957 B). Ini membuktikan perubahan `archdaemon`/`binprofiles` dan APK terkompilasi, bukan bahwa tweak berjalan di perangkat.
+- Sesi 2026-12-09 membuka ulang `progress.md` dan mengonfirmasi sisa pekerjaan nyata: marker off DexFusion agar bertahan reboot, toggle thermal on/off dengan restore tervalidasi, dan deteksi SoC -> `soc_type` untuk pemilihan tweak (ledger DexFusion dan restore saat uninstall sudah ada).
+- Supervisor mock suite dijalankan ulang (2026-12-09): 13 assert lulus (`dash`, Git for Windows).
+- File relevan dibaca (2026-12-09): `bin/dexfusion.sh`, `service.sh` (baris 64-65 membaca `$CONFIG_DIR/dexfusion_off`), `post-fs-data.sh` (`detect_device` menulis `SOC_FAMILY`), `archdaemon/src/startup.rs` (prop `persist.sys.azenithconf.DThermal`), `PreferencedTweakScreen.kt` (`distherm`, baseline `pref_DThermal`), dan `src/azenith/mainfiles/customize.sh` (pemetaan `soc_type`: 1 MediaTek, 2 Snapdragon, 3 Exynos, 4 Unisoc, 5 Tensor, 0 Unknown).
+- Marker off DexFusion (2026-12-09): `bin/dexfusion.sh` di `run()` kini menulis `${AZENITH_CONFIG_DIR:-/data/adb/.config/AZenith}/dexfusion_off` saat `off` dan menghapusnya saat `on`; `service.sh` sudah melewati DexFusion saat marker ada.
+- Tes marker DexFusion (2026-12-10): `tests/test_dexfusion_ledger.sh` memeriksa direktori sandbox yang sama dengan `run_sut` (`TEST_CONFIG_DIR` atau `$SANDBOX/azenith-config`); sebelumnya assertion membaca `AZENITH_CONFIG_DIR` yang tidak diekspor ke shell tes dan jatuh ke `/dexfusion_off`. Tes terkait lulus 27 check, 0 gagal, 0 skip via Git for Windows `sh.exe`.
+- Penyelesaian sisa perbaikan (2026-12-11): `bin/dexfusion.sh` kini gagal sebelum mengubah tweak bila marker `dexfusion_off` tidak dapat disimpan/dihapus; tes marker/ledger tetap 27 check lulus.
+- Toggle thermal langsung (2026-12-11): daemon menerapkan perubahan `disable_thermal` saat config berubah, dan kedua UI toggle mengubah config tanpa menandai reboot. OFF memulihkan hanya node `/sys/class/thermal/thermal_zone*/mode` dan `policy` yang tercatat; nilai dipulihkan hanya jika masih sama dengan yang diterapkan, konflik dipertahankan di ledger. Thermalcore tetap berjalan. Efek lama ke proses layanan, `/proc`, permission, serta node vendor lain tidak diterapkan karena tidak punya jalur restore aman yang tervalidasi.
+- Wiring SoC otomatis (2026-12-11): `post-fs-data.sh` memetakan keluarga SoC terdeteksi ke `soc_type` 1-5; hasil unknown menjadi 0 sehingga dispatcher chipset tidak menjalankan tweak vendor. `tests/test_detection.sh` menguji semua mapping dan fallback; 42 check lulus.
+- Verifikasi mock (2026-12-11): suite penuh `SUT_DIR=PerfFusion` lulus 141 check, 0 gagal/skip; shell syntax 8 check lulus dan `git diff --check` bersih. Rust/Android build tidak dijalankan karena `cargo`, Gradle/JDK tidak tersedia.
+- Workflow CI (2026-12-11): ditambah langkah `apksigner verify --verbose --print-certs` agar build berikutnya memvalidasi APK dan mencatat fingerprint sertifikat. Perubahan lokal belum dikirim ke GitHub.
 
 ## Belum
 
 - Unduh artifact `PerfFusion` dari CI ke lokal (butuh autentikasi GitHub; belum diunduh di sini).
 - Uji boot di perangkat: belum pernah di-flash. Perlu cek daemon start (`is_kanged`/`check_module_version` lulus), manager terbuka (R8), tweak diterapkan, dan update tanpa uninstall.
-- Verifikasi sertifikat APK (`apksigner verify --print-certs`): belum dipastikan secret `AZENITH_KEYSTORE_B64`/`KS_PWD`/`KS_ALIAS` terisi, jadi belum pasti APK ditandatangani key tetap atau debug key.
+- Verifikasi sertifikat APK untuk perubahan terbaru: menunggu CI setelah perubahan di-push. Akses untuk membaca nama Actions secrets ditolak GitHub (`HTTP 403`), jadi status signing key belum dapat dipastikan sebelum workflow berjalan.
 - Cek sintaks shell: sudah jalan via `dash` (Git for Windows); `shellcheck` dan `mksh` (shell Android) belum tersedia.
 - Tes runtime di perangkat (belum pernah di-flash).
 - Pengukuran performa (tidak ada klaim performa).
+- Build ulang lewat GitHub Actions untuk memverifikasi perubahan Rust dan Kotlin - menunggu persetujuan push; workflow baru akan memvalidasi sertifikat APK dan mencetak digest sertifikat.
+- Tes thermal dan kecocokan SoC pada perangkat nyata - belum pernah di-flash; node yang didukung dan dampak thermal per kernel belum diverifikasi.
 
 ## Proses
 
@@ -84,6 +98,13 @@ Terakhir diperbarui: 2026-12-06
 10. Diagnosa (2026-12-06): hang hanya terjadi pada folder Stellar yang lama; setelah rename menjadi `Stellar v22.0`, shell dan robocopy kembali normal.
 11. Push ke GitHub (2026-12-06): commit Stage E lalu tiga perbaikan workflow; setiap push memicu build otomatis.
 12. Build CI ditonton sampai selesai (`gh run watch`); artifact diunduh ke `build/` (gitignored).
+13. Sesi 2026-12-09 s.d. 2026-12-11: keputusan marker/thermal dicatat; marker DexFusion persisten diverifikasi 27 check; toggle thermal dengan ledger terbatas ke node thermal-zone serta wiring `SOC_FAMILY` -> `soc_type` selesai pada 2026-12-11. Suite mock penuh lulus 141 check. Rust/Android build dan uji perangkat belum dilakukan.
+
+14. Sesi 2026-12-10 (Proses): pembersihan folder proyek - dihapus `PerfFusion/build/`, `node_modules/` root, `AZenith-preview/`, dan tiga HTML sekali pakai (~50 MB); sumber bukti, `.git`, `tests/`, dan `.env.local` dipertahankan.
+
+15. Sesi 2026-12-11: marker DexFusion, restore toggle thermal berbasis ledger, dan wiring deteksi SoC ke `soc_type` diselesaikan. Mock suite 141 check lulus; verifikasi build CI dan perangkat nyata masih belum dilakukan.
+
+16. Sesi 2026-12-11: `.github/workflows/build.yml` ditambah verifikasi `apksigner` dan `docs/BUILD.md` diperbarui. CI belum berjalan karena perubahan belum di-push; menunggu persetujuan eksplisit sesuai aturan Git proyek. Pemeriksaan `gh secret list` gagal `HTTP 403`, sehingga keberadaan signing secrets tidak diketahui.
 
 ## Catatan
 

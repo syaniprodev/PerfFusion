@@ -1877,7 +1877,6 @@ private fun PreferencedTweaksSubPane(
             RebootManager.captureBaselineOnce("pref_disabletrace", disableTrace)
             RebootManager.captureBaselineOnce("pref_logd", disableLogd)
             RebootManager.captureBaselineOnce("pref_malisched", maliSched)
-            RebootManager.captureBaselineOnce("pref_DThermal", disableThermal)
         }
     }
 
@@ -2013,7 +2012,6 @@ private fun PreferencedTweaksSubPane(
             onCheckedChange = { isChecked ->
                 disableThermal = isChecked
                 ConfigUtils.setBool("disable_thermal", isChecked)
-                RebootManager.checkAgainstBaseline("pref_DThermal", isChecked)
             },
             shape = shape
         )

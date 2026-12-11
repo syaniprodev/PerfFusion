@@ -233,6 +233,17 @@ case "$1" in
     *) echo "usage: dexfusion.sh on|off"; exit 1 ;;
 esac
 
+# Persistent choice: service.sh skips DexFusion at boot while this marker exists.
+OFF_MARKER="${AZENITH_CONFIG_DIR:-/data/adb/.config/AZenith}/dexfusion_off"
+if [ "$1" = "on" ]; then
+    rm -f "$OFF_MARKER" || { echo "Gagal menghapus marker DexFusion: $OFF_MARKER" >&2; return 1; }
+else
+    mkdir -p "${OFF_MARKER%/*}" && : > "$OFF_MARKER" || {
+        echo "Gagal menyimpan pilihan OFF DexFusion: $OFF_MARKER" >&2
+        return 1
+    }
+fi
+
 if [ "$1" = "on" ]; then
     echo "✅Mengaktifkan Boost Dex2oat, Dexopt, Dexpreload, Dex Layout, Dexloader & Jit"
     echo "__________________________________________"

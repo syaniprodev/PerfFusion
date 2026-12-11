@@ -162,7 +162,6 @@ fun PreferenceTweakScreen(navController: NavController) {
             RebootManager.captureBaselineOnce("pref_walttunes", waltTunes!!)
             RebootManager.captureBaselineOnce("pref_disabletrace", DTraces!!)
             RebootManager.captureBaselineOnce("pref_logd", dlogcat!!)
-            RebootManager.captureBaselineOnce("pref_DThermal", distherm!!)
         }
     }
 
@@ -390,11 +389,8 @@ fun PreferenceTweakScreen(navController: NavController) {
                                         summary = stringResource(R.string.disable_thermals_desc),
                                         checked = distherm!!,
                                         onCheckedChange = { isChecked ->
-                                            toggleWithRebootCheck("pref_DThermal", isChecked) {
-                                                distherm = isChecked
-                                                ConfigUtils.setBool("disable_thermal", isChecked)
-                                                RebootManager.checkAgainstBaseline("pref_DThermal", isChecked)
-                                            }
+                                            distherm = isChecked
+                                            ConfigUtils.setBool("disable_thermal", isChecked)
                                         }
                                     )
                                 }

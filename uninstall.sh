@@ -27,6 +27,19 @@ if [ -f "$DEXFUSION" ] && [ -f "$MODULE_DIR/state/dexfusion.ledger" ]; then
     MODDIR="$MODULE_DIR" sh "$DEXFUSION" off
 fi
 
+# Keep the config tree if thermal values changed outside the recorded state.
+THERMAL_LEDGER="$ADB_ROOT/.config/AZenith/thermal.ledger"
+if [ -f "$THERMAL_LEDGER" ] && [ ! -x "$MODULE_DIR/system/bin/sys.azenith-profilesettings" ]; then
+    echo "Thermal restore unavailable; preserving $ADB_ROOT/.config/AZenith"
+    exit 1
+fi
+if [ -x "$MODULE_DIR/system/bin/sys.azenith-profilesettings" ]; then
+    "$MODULE_DIR/system/bin/sys.azenith-profilesettings" restorethermal || {
+        echo "Thermal restore incomplete; preserving $ADB_ROOT/.config/AZenith"
+        exit 1
+    }
+fi
+
 # AZenith properties (same set as the source module).
 resetprop | awk -F'[][]' '/persist\.sys\.azenith/ {print $2}' | while read -r prop; do
     resetprop -p --delete "$prop"
@@ -45,10 +58,10 @@ done
 # uninstalling if you want it handled first. See docs/user-decisions.md.
 
 rm -rf \
-    "$ADB_ROOT/.config/AZenith" \
     "$ADB_ROOT/.config/AstralOpt" \
     "$DATA_ROOT/AZenith" \
     "$DATA_ROOT/data/com.Perf.Fusion"
+rmdir "$ADB_ROOT/.config/AZenith" 2>/dev/null
 
 [ -d "$MODULE_DIR" ] && : > "$MODULE_DIR/remove"
 

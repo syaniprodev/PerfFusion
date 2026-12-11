@@ -26,6 +26,7 @@ use crate::log_info;
 use crate::monitor::{read_app_status, reload_gamelist_cache};
 use crate::profile::{apply_balanced_profile, update_game_info};
 use crate::recorder::{Recorder, RECORD_CMD_PATH};
+use crate::shell::systemv;
 use crate::sysprop::set;
 use crate::fileops;
 
@@ -548,6 +549,13 @@ fn handle_config_json_event(ctx: &mut DaemonContext) {
     }
 
     let old_cfg = std::mem::replace(&mut ctx.config, new_cfg.clone());
+
+    if old_cfg.disable_thermal != new_cfg.disable_thermal {
+        let status = systemv("sys.azenith-profilesettings applythermal");
+        if status != 0 {
+            log_info!("inotify", "thermal toggle apply failed exit={}", status);
+        }
+    }
 
     if old_cfg.debug_mode != new_cfg.debug_mode {
         crate::log::set_cached_debug_mode(new_cfg.debug_mode);
