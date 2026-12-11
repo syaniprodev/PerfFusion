@@ -696,7 +696,7 @@ fn apply_disable_thermal() -> Result<(), String> {
     let ledger_path = thermal_ledger_path();
     let mut entries = load_thermal_ledger(&ledger_path)?;
     let nodes = thermal_nodes()?;
-    for node in nodes.keys() {
+    for node in &nodes {
         let desired = if node.ends_with("/mode") { "disabled" } else { "user_space" };
         let current = match fs::read_to_string(node) {
             Ok(value) => value.trim().to_string(),

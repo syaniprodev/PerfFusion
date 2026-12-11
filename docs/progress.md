@@ -105,6 +105,8 @@ Terakhir diperbarui: 2026-12-11
 15. Sesi 2026-12-11: marker DexFusion, restore toggle thermal berbasis ledger, dan wiring deteksi SoC ke `soc_type` diselesaikan. Mock suite 141 check lulus; verifikasi build CI dan perangkat nyata masih belum dilakukan.
 
 16. Sesi 2026-12-11: `.github/workflows/build.yml` ditambah verifikasi `apksigner` dan `docs/BUILD.md` diperbarui. CI belum berjalan karena perubahan belum di-push; menunggu persetujuan eksplisit sesuai aturan Git proyek. Pemeriksaan `gh secret list` gagal `HTTP 403`, sehingga keberadaan signing secrets tidak diketahui.
+17. Sesi 2026-12-11 (lanjutan): cek status - repo bersih, `main` sinkron dengan `origin/main` di `4fa16e7` (perubahan apksigner sudah ter-commit dan ter-push). Suite mock dijalankan ulang dengan `SUT_DIR=PerfFusion`: 141 check lulus (7 suite), supervisor `PASS` (13 assert). Build Rust/Android dan uji perangkat belum dilakukan.
+18. Sesi 2026-12-11 (lanjutan): CI run 48709773512 pada `4fa16e7` gagal di step "Build Rust binaries" - `error[E0599]` di `src/azenith/binprofiles/src/prefs/mod.rs:699`: `nodes.keys()` dipanggil pada `BTreeSet<String>` (hasil `thermal_nodes()`), padahal `keys()` hanya ada di map. Perbaikan lokal: `for node in &nodes {` (tipe `node` tetap `&String`, semua pemakaian lain tidak berubah). Tidak ada toolchain Rust di mesin ini, jadi perbaikan belum dikompilasi lokal; perlu push + CI ulang untuk verifikasi (menunggu persetujuan user).
 
 ## Catatan
 
